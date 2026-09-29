@@ -1,0 +1,81 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::controller(App\Http\Controllers\UserController::class)->group(function () {
+    Route::get('/', 'index')->name('home');
+    Route::get('/about_us', 'about_us')->name('about_us');
+    Route::get('/product/{products:slug}', 'product')->name('product');
+    Route::get('/our_clients/{slug}', 'our_clients')->name('our_clients');
+    Route::get('/image_gallery', 'image_gallery')->name('image_gallery');
+    Route::get('/blogs', 'blogs')->name('blogs');
+    Route::get('/blog/{slug}', 'blog_detail')->name('blog_detail');
+    Route::get('/contact_us', 'contact_us')->name('contact_us');
+});
+
+Route::post('send_email', [App\Http\Controllers\MailController::class, 'sendEmail'])->name('send_email');
+
+Route::group(['prefix' => '/admin'], function () {
+    Route::controller(App\Http\Controllers\AuthenticationController::class)->group(function () {
+        Route::get('/login', 'login')->name('login');
+        Route::post('/login', 'authenticate')->name('authenticate');
+        Route::get('/logout', 'logout')->name('logout');
+    });
+
+    Route::controller(App\Http\Controllers\AdminController::class)->group(function () {
+        Route::get('', 'index')->name('admin_home')->middleware('CheckRoles');
+    });
+
+    Route::resource('products', App\Http\Controllers\ProductsController::class);
+
+    Route::resource('product_details', App\Http\Controllers\ProductDetailsController::class);
+
+    Route::resource('client_categories', App\Http\Controllers\ClientCategoryController::class);
+
+    Route::resource('client_sub_categories', App\Http\Controllers\ClientSubCategoryController::class);
+
+    Route::resource('client_details', App\Http\Controllers\ClientDetailsController::class);
+
+    Route::get('/get-subcategories/{category}', [App\Http\Controllers\ClientDetailsController::class, 'getSubcategories'])->name('get-subcategories');
+
+    Route::resource('gallery_categories', App\Http\Controllers\GalleryCategoryController::class);
+
+    Route::resource('galleries', App\Http\Controllers\GalleryController::class);
+
+    Route::resource('blogs', App\Http\Controllers\BlogController::class);
+
+    Route::resource('seo', App\Http\Controllers\SeoController::class);
+
+    // Route::controller(App\Http\Controllers\ProductsController::class)->group(function () {
+    //     Route::get('add_product', 'add_product')->name('add_product');
+    //     Route::post('addproduct', 'store')->name('addproduct');
+    //     Route::get('display_product', 'display_product')->name('display_product');
+    //     Route::get('edit_product/{id}', 'edit_product')->name('edit_product');
+    //     Route::post('update_product/{id}', 'update')->name('update_product');
+    //     Route::delete('delete_product/{id}', 'destroy')->name('delete_product.destroy');
+    // });
+
+    // Route::controller(App\Http\Controllers\ProductDetailsController::class)->group(function () {
+    //     Route::get('add_product_details', 'add_product_details')->name('add_product_details');
+    //     Route::post('addproductdetails', 'store')->name('addproductdetails');
+    //     Route::get('display_product_details', 'display_product_details')->name('display_product_details');
+    //     Route::get('edit_product_details/{id}', 'edit_product_details')->name('edit_product_details');
+    //     Route::post('update_product_details/{id}', 'update')->name('update_product_details');
+    //     Route::delete('delete_product_details/{id}', 'destroy')->name('delete_product_details.destroy');
+    // });
+
+    // Route::get('my_profile', [ProfileController::class, 'index'])->name('my_profile');
+    // Route::post('update/password', [ProfileController::class, 'updatePassword'])->name('update.password');
+
+});
