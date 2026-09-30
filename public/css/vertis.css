@@ -6087,6 +6087,18 @@ video {
     color: #0f172a;
 }
 
+.contact-input.is-invalid {
+    border-color: #dc2626 !important;
+    background-color: #fff8f8 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
+.contact-input.is-valid {
+    border-color: #16a34a !important;
+    background-color: #f8fff9 !important;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12) !important;
+}
+
 [data-theme="dark"] .contact-input {
     background: #090d16 !important;
     border-color: #1e293b !important;
@@ -6097,6 +6109,18 @@ video {
     background: #0d1424 !important;
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+}
+
+[data-theme="dark"] .contact-input.is-invalid {
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.08) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+}
+
+[data-theme="dark"] .contact-input.is-valid {
+    border-color: #22c55e !important;
+    background-color: rgba(34, 197, 94, 0.08) !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2) !important;
 }
 
 .contact-textarea {

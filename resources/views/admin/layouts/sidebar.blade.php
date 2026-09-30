@@ -77,6 +77,14 @@
                     </ul>
                 </li>
 
+                <li class="menu-title">Lead Management</li>
+                <li>
+                    <a href="{{ route('inquiries.index') }}" class="waves-effect {{ request()->is('admin/inquiries*') ? 'active' : '' }}">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <span>Inquiries & Leads</span>
+                    </a>
+                </li>
+
             </ul>
         </div>
         <!-- Sidebar -->

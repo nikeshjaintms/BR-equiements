@@ -57,6 +57,8 @@ Route::group(['prefix' => '/admin'], function () {
 
     Route::resource('seo', App\Http\Controllers\SeoController::class);
 
+    Route::resource('inquiries', App\Http\Controllers\InquiryController::class);
+
     // Route::controller(App\Http\Controllers\ProductsController::class)->group(function () {
     //     Route::get('add_product', 'add_product')->name('add_product');
     //     Route::post('addproduct', 'store')->name('addproduct');
