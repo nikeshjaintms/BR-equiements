@@ -690,6 +690,11 @@ body {
     margin: 0 !important;
 }
 
+.custom-bootstrap-nav .dropdown-menu.dropdown-menu-right {
+    right: 0 !important;
+    left: auto !important;
+}
+
 [data-theme="dark"] .custom-bootstrap-nav .dropdown-menu {
     background-color: #10192d !important;
     border-color: #1e293b !important;

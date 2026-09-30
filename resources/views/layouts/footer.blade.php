@@ -130,7 +130,7 @@
                     </div>
                     <div class="col-md-6 text-center text-md-right">
                         <span>Designed & Developed By 
-                            <a href="https://www.techomaxsolution.com/index.php" target="_blank" class="font-weight-bold">Techomax Solution</a>.
+                            <a href="https://www.techomaxsolution.com" target="_blank" class="font-weight-bold">Techomax Solution</a>.
                         </span>
                     </div>
                 </div>

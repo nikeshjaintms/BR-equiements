@@ -1,11 +1,22 @@
 @extends('layouts.layout')
 @section('content')
 
+@php
+    $hasCustomBg = !empty($clientCategory->image) && file_exists(public_path('uploads/client_categories/' . $clientCategory->image));
+    $bgUrl = $hasCustomBg ? asset('uploads/client_categories/' . $clientCategory->image) : null;
+@endphp
+
 <!-- =========================================================
      1. HERO SECTOR BANNER
      ========================================================= -->
-<section class="client-hero-banner py-5">
-    <div class="client-gear-watermark"></div>
+<section class="client-hero-banner position-relative py-5 overflow-hidden" 
+    @if($hasCustomBg)
+        style="background: url('{{ $bgUrl }}') center center / cover no-repeat !important;"
+    @endif
+>
+    @if(!$hasCustomBg)
+        <div class="client-gear-watermark"></div>
+    @endif
     <div class="container-fluid px-xl-5 px-lg-4 px-3">
         <div class="row align-items-center">
             <div class="col-lg-9">

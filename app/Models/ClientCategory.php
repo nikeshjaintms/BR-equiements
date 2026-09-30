@@ -17,6 +17,7 @@ class ClientCategory extends Model
     protected $fillable = [
         'category_name',
         'slug',
+        'image',
     ];
 
     public function getSubcategory()

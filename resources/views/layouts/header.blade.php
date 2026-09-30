@@ -114,11 +114,31 @@
                             <a class="nav-link" href="{{ route('contact_us') }}">Contact Us</a>
                         </li>
 
-                        <!-- Desktop Brochure Button -->
-                        <li class="nav-item d-none d-lg-flex align-items-center ml-lg-2">
-                            <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="header-brochure-btn">
-                                <i class="fas fa-file-pdf mr-1"></i> Brochure
+                        <!-- Desktop Brochure Dropdown (2 PDFs) -->
+                        <li class="nav-item dropdown d-none d-lg-flex align-items-center ml-lg-2">
+                            <a class="header-brochure-btn dropdown-toggle" href="javascript:;" id="brochureDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-file-pdf mr-1"></i> Brochure <i class="fas fa-chevron-down ml-1" style="font-size: 10px; opacity: 0.85;"></i>
                             </a>
+                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="brochureDropdown" style="min-width: 290px; right: 0; left: auto;">
+                                <a class="dropdown-item py-2.5 px-3 d-flex align-items-center" href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank">
+                                    <div class="mr-3 text-danger" style="font-size: 18px;">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 13.5px; line-height: 1.2;">Product Brochure</div>
+                                        <div class="text-muted small" style="font-size: 11px;">Goods Lift Models & Specs (Flyer)</div>
+                                    </div>
+                                </a>
+                                <a class="dropdown-item py-2.5 px-3 d-flex align-items-center" href="{{ asset('img/vertis_profile.pdf') }}" target="_blank">
+                                    <div class="mr-3 text-danger" style="font-size: 18px;">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 13.5px; line-height: 1.2;">Company Profile</div>
+                                        <div class="text-muted small" style="font-size: 11px;">Corporate Overview & Credentials</div>
+                                    </div>
+                                </a>
+                            </div>
                         </li>
                     
                         <!-- Desktop Theme Switcher (Far Right) -->
@@ -149,9 +169,18 @@
                                 </span>
                                 <span>+91 98790 28266,  +91 98799 28582</span>
                             </a>
-                            <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="btn btn-sm btn-danger text-white font-weight-bold text-center">
-                                <i class="fas fa-file-pdf mr-1"></i> Download Brochure
-                            </a>
+                            <div class="row no-gutters">
+                                <div class="col-6 pr-1">
+                                    <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="btn btn-sm btn-danger text-white font-weight-bold text-center w-100" style="font-size: 11.5px; padding: 7px 6px;">
+                                        <i class="fas fa-file-pdf mr-1"></i> Product Flyer
+                                    </a>
+                                </div>
+                                <div class="col-6 pl-1">
+                                    <a href="{{ asset('img/vertis_profile.pdf') }}" target="_blank" class="btn btn-sm btn-outline-danger font-weight-bold text-center w-100" style="font-size: 11.5px; padding: 7px 6px; background: rgba(200, 25, 18, 0.08);">
+                                        <i class="fas fa-building mr-1"></i> Profile PDF
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

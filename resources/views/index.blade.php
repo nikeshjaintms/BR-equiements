@@ -358,7 +358,7 @@
                     <!-- Phone -->
                     <a href="tel:9879028266" class="work-contact-card rounded p-3 d-flex align-items-center">
                         <div class="work-contact-icon mr-3">
-                            <i class="fas fa-phone-alt"></i>
+                            <i class="fas fa-phone"></i>
                         </div>
                         <div>
                             <span class="work-contact-sub">24/7 OEM Direct Lines</span>
@@ -384,7 +384,8 @@
                         </div>
                         <div>
                             <span class="work-contact-sub">Manufacturing Plant & Works</span>
-                            <span class="work-contact-main font-weight-bold" style="font-size: 14px; line-height: 1.4;">138 Devraj Industrial Park, Piplaj, Ahmedabad - 382405</span>
+                            <span class="work-contact-main font-weight-bold" style="font-size: 14px; line-height: 1.4;">
+138 devraj industrial park pilaj pirana road piplaj vil. Lambha, Ta Daskroi Ahmedabad 382405</span>
                         </div>
                     </a>
                 </div>

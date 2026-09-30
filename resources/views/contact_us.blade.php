@@ -183,7 +183,8 @@
                                 <div class="small font-weight-bold" style="line-height: 1.5; font-size: 13px; color: var(--text-main, #334155);">
                                     138 Devraj Industrial Park, Piplaj, Pirana Road, Piplaj, Lambha, Ta. Daskroi, Ahmedabad - 382405, Gujarat, India.
                                 </div>
-                                <a href="https://maps.google.com/?q=22.934613,72.555673" target="_blank" rel="noopener noreferrer" class="d-inline-flex align-items-center mt-1 text-danger font-weight-bold small text-decoration-none">
+
+                                <a href="https://www.google.com/maps/place/B+R+Equipments+Pvt+Ltd/@22.9347479,72.5581399,21z/data=!4m12!1m5!3m4!2zMjLCsDU2JzA0LjYiTiA3MsKwMzMnMjkuNyJF!8m2!3d22.9346111!4d72.55825!3m5!1s0x395e8fa55de08599:0x8c574f6287b028eb!8m2!3d22.9347741!4d72.5581557!16s%2Fg%2F11c4868mg4" target="_blank" rel="noopener noreferrer" class="d-inline-flex align-items-center mt-1 text-danger font-weight-bold small text-decoration-none">
                                     <i class="fas fa-directions mr-1"></i> Get Driving Directions
                                 </a>
                             </div>
@@ -236,7 +237,7 @@
         <!-- =========================================================
              4. GOOGLE MAP SECTION
              ========================================================= -->
-        <div class="row mt-4 pt-3">
+        {{-- <div class="row mt-4 pt-3">
             <div class="col-12">
                 <div class="contact-map-card p-2">
                     <div class="d-flex align-items-center justify-content-between p-2 px-3 border-bottom mb-2">
@@ -250,8 +251,43 @@
                     <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3674.423824166584!2d72.55567307531115!3d22.93461337923563!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjLCsDU2JzA0LjYiTiA3MsKwMzMnMjkuNyJF!5e0!3m2!1sen!2sin!4v1698922869887!5m2!1sen!2sin" class="w-100 rounded" style="height: 380px; border: 0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
             </div>
-        </div>
+        </div> --}}
+<div class="row mt-4 pt-3">
+    <div class="col-12">
+        <div class="contact-map-card p-2">
 
+            <div class="d-flex align-items-center justify-content-between p-2 px-3 border-bottom mb-2">
+                <div class="font-weight-bold small"
+                     style="color: var(--text-heading, #182c5b);">
+
+                    <i class="fas fa-map-marked-alt text-danger mr-1"></i>
+                    Works & Manufacturing Plant Location (Ahmedabad, Gujarat)
+
+                </div>
+
+                <a href="https://www.google.com/maps/place/B+R+Equipments+Pvt+Ltd/@22.9347479,72.5581399,21z/data=!4m12!1m5!3m4!2zMjLCsDU2JzA0LjYiTiA3MsKwMzMnMjkuNyJF!8m2!3d22.9346111!4d72.55825!3m5!1s0x395e8fa55de08599:0x8c574f6287b028eb!8m2!3d22.9347741!4d72.5581557!16s%2Fg%2F11c4868mg4"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-danger small font-weight-bold text-decoration-none">
+
+                    <i class="fas fa-external-link-alt mr-1"></i>
+                    Open in Google Maps
+
+                </a>
+            </div>
+
+            <iframe
+                src="https://www.google.com/maps?q=B%20R%20Equipments%20Pvt%20Ltd%2C%20Ahmedabad%2C%20Gujarat&output=embed"
+                class="w-100 rounded"
+                style="height: 380px; border: 0;"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+
+        </div>
+    </div>
+</div>
     </div>
 </section>
 

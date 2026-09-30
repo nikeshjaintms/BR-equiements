@@ -43,9 +43,10 @@
                             <thead>
                                 <tr>
                                     <th style="width: 70px;">#</th>
+                                    <th style="width: 140px;">Banner Background</th>
                                     <th>Sector Name</th>
                                     <th>Slug / Route</th>
-                                    <th style="width: 150px;">Created Date</th>
+                                    <th style="width: 130px;">Created Date</th>
                                     <th style="width: 100px;" class="text-end">Actions</th>
                                 </tr>
                             </thead>
@@ -54,14 +55,28 @@
                                 <tr>
                                     <td style="color: #64748b; font-weight: 700;">{{ $index + 1 }}</td>
                                     <td>
+                                        <div style="width: 110px; height: 50px; border-radius: 6px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #0f172a; position: relative;">
+                                            @if($clientCategory->image && file_exists(public_path('uploads/client_categories/' . $clientCategory->image)))
+                                                <img src="{{ asset('uploads/client_categories/' . $clientCategory->image) }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                            @else
+                                                <div class="d-flex align-items-center justify-content-center h-100 text-muted" style="font-size: 11px; background: #1e293b; color: #94a3b8 !important;">
+                                                    <i class="fas fa-image mr-1"></i> Default
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td>
                                         <span style="font-weight: 700; color: #182c5b; font-size: 14.5px;">{{ $clientCategory->category_name }}</span>
                                     </td>
                                     <td>
-                                        <code style="background: #f1f5fa; padding: 4px 8px; border-radius: 4px; color: #0369a1; font-size: 12.5px;">{{ $clientCategory->slug }}</code>
+                                        <code style="background: #f1f5fa; padding: 4px 8px; border-radius: 4px; color: #0369a1; font-size: 12.5px;">/our_clients/{{ $clientCategory->slug }}</code>
                                     </td>
                                     <td>{{ $clientCategory->created_at ? $clientCategory->created_at->format('d M Y') : '—' }}</td>
                                     <td class="text-end">
                                         <div class="d-inline-flex gap-2">
+                                            <a href="{{ route('our_clients', $clientCategory->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="View Page" style="padding: 4px 8px; border-radius: 6px;">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
                                             <a href="{{ route('client_categories.edit', $clientCategory->id) }}" class="btn-action-edit" title="Edit Sector">
                                                 <i class="fas fa-edit"></i>
                                             </a>
