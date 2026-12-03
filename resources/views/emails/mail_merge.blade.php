@@ -22,7 +22,7 @@
 
                             @if(!empty($imageSrc))
                                 <div style="margin-top:20px; text-align:center;">
-                                    <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; height:auto; border-radius:6px; display:inline-block;">
+                                    <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; max-height:260px; width:auto; height:auto; object-fit:contain; border-radius:6px; display:inline-block;">
                                 </div>
                             @endif
                         </td>
