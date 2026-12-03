@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Mail\MailMergeEmail;
+use App\Models\MailTemplate;
+use App\Services\ExcelReader;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class MailMergeController extends Controller
+{
+    public function index(Request $request)
+    {
+        $templates = MailTemplate::latest()->get();
+        $selectedTemplate = null;
+        if ($request->filled('template_id')) {
+            $selectedTemplate = MailTemplate::find($request->input('template_id'));
+        }
+        return view('admin.mail_merge', compact('templates', 'selectedTemplate'));
+    }
+
+    public function deleteTemplate(MailTemplate $template)
+    {
+        if (!empty($template->image) && file_exists(public_path('mail_merge_images/' . $template->image))) {
+            @unlink(public_path('mail_merge_images/' . $template->image));
+        }
+        $template->delete();
+        return redirect()->route('mail_merge.index')->with('success', 'Template deleted successfully.');
+    }
+
+    public function preview(Request $request)
+    {
+        $request->validate([
+            'excel_file' => 'nullable|file|mimes:xlsx,csv,txt|max:10240',
+            'email_column' => 'nullable|string|max:100',
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+        ], [
+            'excel_file.mimes' => 'Please upload a valid .xlsx or .csv file.',
+        ]);
+
+        $emailCol = trim($request->input('email_column') ?: 'email');
+
+        if ($request->hasFile('excel_file')) {
+            $file = $request->file('excel_file');
+            $ext = strtolower($file->getClientOriginalExtension());
+            if ($ext === 'txt') {
+                $ext = 'csv';
+            }
+
+            try {
+                $parsed = ExcelReader::parse($file->getRealPath(), $ext);
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', 'Failed to read Excel file: ' . $e->getMessage());
+            }
+
+            $headers = $parsed['headers'];
+            $rows = $parsed['rows'];
+
+            if (empty($rows)) {
+                return back()->withInput()->with('error', 'The uploaded file has no data rows.');
+            }
+
+            if (!in_array($emailCol, $headers, true)) {
+                return back()->withInput()->with('error', "Column '{$emailCol}' was not found in the Excel headers: " . implode(', ', $headers));
+            }
+        } else {
+            $headers = ['name', 'email', 'phone', 'company', 'city', 'product'];
+            $rows = [[
+                'name' => 'Guest',
+                'email' => 'guest@example.com',
+                'phone' => '9876543210',
+                'company' => 'Guest Company',
+                'city' => 'Mumbai',
+                'product' => 'Sample Product',
+            ]];
+            $emailCol = 'email';
+        }
+
+        $subjectTemplate = $request->input('subject');
+        $bodyTemplate = $request->input('body');
+
+        $previews = [];
+        $skipped = 0;
+
+        foreach ($rows as $row) {
+            $toEmail = trim($row[$emailCol] ?? '');
+            if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+                $skipped++;
+                continue;
+            }
+
+            $renderedSubject = $this->renderTemplate($subjectTemplate, $row);
+            $renderedBody = nl2br(e($this->renderTemplate($bodyTemplate, $row)));
+
+            $previews[] = [
+                'to' => $toEmail,
+                'subject' => $renderedSubject,
+                'body' => $renderedBody,
+                'row' => $row,
+            ];
+        }
+
+        if (empty($previews)) {
+            return back()->withInput()->with('error', "No valid email addresses found in column '{$emailCol}'.");
+        }
+
+        $imageUrl = null;
+        $imagePath = null;
+        $savedImageName = $request->input('existing_image');
+
+        if ($request->hasFile('image')) {
+            if (!file_exists(public_path('mail_merge_images'))) {
+                mkdir(public_path('mail_merge_images'), 0755, true);
+            }
+            $imgName = 'mm_' . time() . '_' . rand(1000, 9999) . '.' . $request->file('image')->extension();
+            $request->file('image')->move(public_path('mail_merge_images/'), $imgName);
+            $imagePath = public_path('mail_merge_images/' . $imgName);
+            $imageUrl = asset('mail_merge_images/' . $imgName);
+            $savedImageName = $imgName;
+        } elseif (!empty($savedImageName) && file_exists(public_path('mail_merge_images/' . $savedImageName))) {
+            $imagePath = public_path('mail_merge_images/' . $savedImageName);
+            $imageUrl = asset('mail_merge_images/' . $savedImageName);
+        }
+
+        if ($request->boolean('save_template') && $request->filled('template_name')) {
+            $templateData = [
+                'name' => trim($request->input('template_name')),
+                'subject' => $subjectTemplate,
+                'body' => $bodyTemplate,
+                'image' => $savedImageName,
+            ];
+            if ($request->filled('template_id')) {
+                MailTemplate::where('id', $request->input('template_id'))->update($templateData);
+            } else {
+                MailTemplate::create($templateData);
+            }
+        }
+
+        session([
+            'mail_merge_queue' => $previews,
+            'mail_merge_image_path' => $imagePath,
+        ]);
+
+        return view('admin.mail_merge_preview', [
+            'previews' => $previews,
+            'skipped' => $skipped,
+            'headers' => $headers,
+            'imageUrl' => $imageUrl,
+        ]);
+    }
+
+    public function send(Request $request)
+    {
+        $queue = session('mail_merge_queue', []);
+        $imagePath = session('mail_merge_image_path');
+        if (empty($queue)) {
+            return redirect()->route('mail_merge.index')->with('error', 'No pending mail merge batch found. Please upload and preview again.');
+        }
+
+        $sentCount = 0;
+        $failedCount = 0;
+
+        foreach ($queue as $item) {
+            try {
+                Mail::to($item['to'])->send(new MailMergeEmail($item['subject'], $item['body'], $imagePath));
+                $sentCount++;
+            } catch (\Throwable $e) {
+                $failedCount++;
+                Log::error('MailMerge send failed for ' . $item['to'] . ': ' . $e->getMessage());
+            }
+        }
+
+        session()->forget(['mail_merge_queue', 'mail_merge_image_path']);
+
+        $message = "Mail merge completed: {$sentCount} email(s) sent.";
+        if ($failedCount > 0) {
+            $message .= " {$failedCount} failed (check logs).";
+        }
+
+        return redirect()->route('mail_merge.index')->with('success', $message);
+    }
+
+    private function renderTemplate(string $template, array $row): string
+    {
+        return preg_replace_callback('/\{\{\s*([a-zA-Z0-9_\-\s]+)\s*\}\}/', function ($matches) use ($row) {
+            $key = trim($matches[1]);
+            return $row[$key] ?? '';
+        }, $template);
+    }
+}
