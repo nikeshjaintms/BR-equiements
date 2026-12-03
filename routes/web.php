@@ -59,6 +59,15 @@ Route::group(['prefix' => '/admin'], function () {
 
     Route::resource('inquiries', App\Http\Controllers\InquiryController::class);
 
+    Route::resource('popups', App\Http\Controllers\PopupController::class);
+
+    Route::controller(App\Http\Controllers\MailMergeController::class)->prefix('mail-merge')->name('mail_merge.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/preview', 'preview')->name('preview');
+        Route::post('/send', 'send')->name('send');
+        Route::delete('/template/{template}', 'deleteTemplate')->name('delete_template');
+    });
+
     // Route::controller(App\Http\Controllers\ProductsController::class)->group(function () {
     //     Route::get('add_product', 'add_product')->name('add_product');
     //     Route::post('addproduct', 'store')->name('addproduct');

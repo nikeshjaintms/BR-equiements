@@ -676,4 +676,100 @@
     }
 </script>
 
+@if(isset($popup) && $popup->image)
+<style>
+    #sitePopupModal {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: rgba(0, 0, 0, 0.7);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+    #sitePopupModal.is-visible {
+        opacity: 1;
+    }
+    #sitePopupModal .popup-card {
+        position: relative;
+        max-width: 600px;
+        width: 100%;
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+        transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sitePopupModal.is-visible .popup-card {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    #closeSitePopupModal {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+    #closeSitePopupModal:hover {
+        background: #b91c1c;
+        transform: rotate(90deg) scale(1.08);
+    }
+</style>
+<div id="sitePopupModal">
+    <div class="popup-card">
+        <button type="button" id="closeSitePopupModal" aria-label="Close popup">&times;</button>
+        @if($popup->link)
+            <a href="{{ $popup->link }}" target="_blank" rel="noopener noreferrer" style="display:block;">
+                <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}" style="width:100%; height:auto; display:block; max-height:85vh; object-fit:contain;">
+            </a>
+        @else
+            <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}" style="width:100%; height:auto; display:block; max-height:85vh; object-fit:contain;">
+        @endif
+    </div>
+</div>
+<script>
+    (function() {
+        var modal = document.getElementById('sitePopupModal');
+        var closeBtn = document.getElementById('closeSitePopupModal');
+        if (!modal) return;
+
+        setTimeout(function() {
+            modal.classList.add('is-visible');
+        }, 250);
+
+        function closeModal() {
+            modal.classList.remove('is-visible');
+            setTimeout(function() {
+                modal.style.display = 'none';
+            }, 450);
+        }
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    })();
+</script>
+@endif
+
 @endsection

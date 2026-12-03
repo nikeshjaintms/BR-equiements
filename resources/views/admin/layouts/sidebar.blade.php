@@ -52,6 +52,22 @@
                         <li><a href="{{ route('galleries.create') }}"><i class="fas fa-cloud-upload-alt"></i> Upload Photo</a></li>
                     </ul>
                 </li>
+                <li>
+                    <a href="javascript: void(0);" class="has-arrow waves-effect {{ request()->is('admin/popups*') ? 'mm-active' : '' }}">
+                        <i class="fas fa-window-restore"></i>
+                        <span>Popup Modal</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a href="{{ route('popups.index') }}"><i class="fas fa-list"></i> Popup List</a></li>
+                        <li><a href="{{ route('popups.create') }}"><i class="fas fa-plus-circle"></i> Add Popup</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{ route('mail_merge.index') }}" class="waves-effect {{ request()->is('admin/mail-merge*') ? 'mm-active' : '' }}">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <span>Mail Merge</span>
+                    </a>
+                </li>
 
                 <li class="menu-title">Content & Editorial</li>
                 <li>

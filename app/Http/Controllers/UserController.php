@@ -10,6 +10,7 @@ use App\Models\ClientCategory;
 use App\Models\ClientSubCategory;
 use App\Models\PageSeo;
 use App\Models\Blog;
+use App\Models\Popup;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,8 @@ class UserController extends Controller
         $products = Products::all();
         $galleries = Gallery::latest()->take(8)->get();
         $seo = PageSeo::getForPage('home');
-        return view('index', compact('products', 'galleries', 'seo'));
+        $popup = Popup::where('is_active', true)->latest()->first();
+        return view('index', compact('products', 'galleries', 'seo', 'popup'));
     }
 
     public function about_us(Request $request)

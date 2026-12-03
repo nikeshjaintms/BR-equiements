@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6f9; font-family: Arial, Helvetica, sans-serif; color:#333333;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6f9; padding:24px 12px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color:#b91c1c; padding:20px 28px; text-align:left;">
+                            <h2 style="margin:0; color:#ffffff; font-size:20px; font-weight:600;">BR Equipments</h2>
+                        </td>
+                    </tr>
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding:28px; font-size:15px; line-height:1.6; color:#333333;">
+                            {!! $body !!}
+
+                            @if(!empty($imageSrc))
+                                <div style="margin-top:20px; text-align:center;">
+                                    <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; height:auto; border-radius:6px; display:inline-block;">
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color:#f8fafc; padding:16px 28px; text-align:center; font-size:12px; color:#64748b; border-top:1px solid #e2e8f0;">
+                            &copy; {{ date('Y') }} BR Equipments. All rights reserved.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
