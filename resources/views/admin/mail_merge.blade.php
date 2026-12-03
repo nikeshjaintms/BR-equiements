@@ -64,6 +64,16 @@
                             <label for="excel_file" class="form-label">Excel / CSV File (Optional)</label>
                             <input type="file" name="excel_file" id="excel_file" class="form-control" accept=".xlsx,.csv">
                             <small class="text-muted">First row must contain column headers (e.g. <code>name</code>, <code>email</code>). Leave empty to preview a single Guest format.</small>
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="save_contacts" id="save_contacts" class="form-check-input" value="1" checked>
+                                <label for="save_contacts" class="form-check-label">Save new contacts to database (skip if email already exists)</label>
+                            </div>
+                            @if(isset($savedContactsCount) && $savedContactsCount > 0)
+                                <div class="form-check mt-1">
+                                    <input type="checkbox" name="use_saved_contacts" id="use_saved_contacts" class="form-check-input" value="1">
+                                    <label for="use_saved_contacts" class="form-check-label text-primary fw-semibold">Use Saved Contacts from Database ({{ $savedContactsCount }} contact(s))</label>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="mb-3">

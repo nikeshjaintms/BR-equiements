@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\MailMergeEmail;
+use App\Models\MailContact;
 use App\Models\MailTemplate;
 use App\Services\ExcelReader;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ class MailMergeController extends Controller
         if ($request->filled('template_id')) {
             $selectedTemplate = MailTemplate::find($request->input('template_id'));
         }
-        return view('admin.mail_merge', compact('templates', 'selectedTemplate'));
+        $savedContactsCount = MailContact::count();
+        return view('admin.mail_merge', compact('templates', 'selectedTemplate', 'savedContactsCount'));
     }
 
     public function deleteTemplate(MailTemplate $template)
@@ -67,6 +69,40 @@ class MailMergeController extends Controller
             if (!in_array($emailCol, $headers, true)) {
                 return back()->withInput()->with('error', "Column '{$emailCol}' was not found in the Excel headers: " . implode(', ', $headers));
             }
+
+            if ($request->boolean('save_contacts')) {
+                foreach ($rows as $row) {
+                    $toEmail = strtolower(trim($row[$emailCol] ?? ''));
+                    if (filter_var($toEmail, FILTER_VALIDATE_EMAIL) && !MailContact::where('email', $toEmail)->exists()) {
+                        MailContact::create([
+                            'name' => $row['name'] ?? ($row['Name'] ?? null),
+                            'email' => $toEmail,
+                            'phone' => $row['phone'] ?? ($row['Phone'] ?? null),
+                            'company' => $row['company'] ?? ($row['Company'] ?? null),
+                            'city' => $row['city'] ?? ($row['City'] ?? null),
+                            'product' => $row['product'] ?? ($row['Product'] ?? null),
+                            'extra_data' => $row,
+                        ]);
+                    }
+                }
+            }
+        } elseif ($request->boolean('use_saved_contacts')) {
+            $contacts = MailContact::all();
+            if ($contacts->isEmpty()) {
+                return back()->withInput()->with('error', 'No saved contacts found in database.');
+            }
+            $headers = ['name', 'email', 'phone', 'company', 'city', 'product'];
+            $rows = $contacts->map(function ($c) {
+                return array_merge($c->extra_data ?? [], [
+                    'name' => $c->name ?? '',
+                    'email' => $c->email,
+                    'phone' => $c->phone ?? '',
+                    'company' => $c->company ?? '',
+                    'city' => $c->city ?? '',
+                    'product' => $c->product ?? '',
+                ]);
+            })->toArray();
+            $emailCol = 'email';
         } else {
             $headers = ['name', 'email', 'phone', 'company', 'city', 'product'];
             $rows = [[
