@@ -38,6 +38,12 @@
                                 <input id="product_name" name="product_name" type="text" class="form-control form-control-lg" value="{{ old('product_name') }}" placeholder="e.g. Hydraulic Goods Lift, Flame-Proof Lift..." required autofocus>
                                 <small class="text-muted">This generates the unique URL slug automatically (e.g. <code>/product/hydraulic-goods-lift</code>).</small>
                             </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">Product Description</label>
+                                <textarea id="description" name="description" class="form-control" rows="4" placeholder="Enter detailed product overview / description...">{{ old('description') }}</textarea>
+                                <small class="text-muted">Displayed in the Product Overview section on the product page.</small>
+                            </div>
                         </div>
 
                         <!-- 2. SEO & Metadata Section -->

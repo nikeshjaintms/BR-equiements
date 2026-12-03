@@ -17,10 +17,10 @@
                     <i class="fas fa-check-circle mr-2"></i> ESTABLISHED 1994 • OEM SPECIALISTS
                 </span>
                 <h1 class="about-hero-title font-weight-bold text-white mb-2">
-                    About B. R. Equipments Pvt Ltd
+                   About B. R. Equipments 
                 </h1>
                 <div class="about-hero-subtitle font-weight-bold mb-3">
-                   India’s Leading Industrial Hydraulic Goods Lift Manufacturer
+                   Pioneers in Hydraulic Goods Lifts
                 </div>
                 <div class="about-breadcrumb-nav d-flex align-items-center small">
                     <a href="{{ route('home') }}"><i class="fas fa-home mr-1"></i> Home</a>
@@ -40,23 +40,24 @@
         <div class="row align-items-center">
                      <!-- Left Narrative -->
             <div class="col-12 col-lg-6 mb-4 mb-lg-0 pr-lg-4">
-                <span class="section-tag-red d-inline-flex align-items-center font-weight-bold text-uppercase small mb-2">
+                {{-- <span class="section-tag-red d-inline-flex align-items-center font-weight-bold text-uppercase small mb-2">
                     <i class="fas fa-award mr-2"></i> OVER THREE DECADES OF EXPERIENCE
-                </span>
+                </span> --}}
                 <h2 class="section-heading-h2 font-weight-bold mb-3">
-                    We are the India’s leading company for Industrial Hydraulic Lift’s designing, manufacturing, installation and service
+                    OVER THREE DECADES OF EXPERIENCE 
                 </h2>
-                
+                 <p class="body-lead-text mb-3">
+                 We Design, Build, Install and Service Hydraulic Goods Lifts.
+                </p>
                 <p class="body-lead-text mb-3">
-                    Welcome to <a href="https://www.brequipments.com/" target="_blank">B. R. Equipments Pvt Ltd</a>, India’s premier company specializing in the end-to-end designing, manufacturing, installation, and servicing of heavy-duty industrial hydraulic lifts and material handling solutions.
+                 <a href="https://www.brequipments.com/" target="_blank"> B. R. Equipments Pvt Ltd</a> is a hydraulic goods lift manufacturer founded in Ahmedabad in 1994, building every lift entirely in-house, from our own designs, in our own factory.
                 </p>
 
                 <p class="body-lead-text mb-3">
-                    Founded in 1994, B. R. Equipments Pvt Ltd was established with a singular vision: to deliver precision-engineered, high-performance Gen-X Hydraulic Goods Lifts built entirely with in-house technology. Over three decades, we have grown into one of India's largest manufacturers in the vertical material movement sector.
-                </p>
+                    Three decades later, we still handle every stage ourselves: design, fabrication, installation and after-sales service. One team is responsible for your lift, from the first drawing to its last service visit.
 
                 <div class="heritage-signature-box rounded p-3 p-md-4 mt-4 bg-light border">
-                    <div class="heritage-signature-quote font-weight-bold font-italic text-danger">"Saves The Maximum Operating Cost & Ensures Zero Downtime"</div>
+                    <div class="heritage-signature-quote font-weight-bold font-italic text-danger">"Low Running Cost. Minimal Downtime. Built To Last."</div>
                     <div class="heritage-signature-sub text-muted font-weight-bold text-uppercase mt-1 small">Core Design Philosophy & Value Since 1994</div>
                 </div>
             </div>
@@ -66,11 +67,9 @@
                 <div class="video-console-box rounded p-3 shadow-lg border" style="border-color: #182c5b !important;">
                     <div class="video-console-header d-flex align-items-center justify-content-between mb-3 px-1">
                         <div class="video-console-live d-inline-flex align-items-center text-white font-weight-bold text-uppercase small">
-                            <span class="pulse-dot mr-2"></span> Director's Speech & Vision
+                            <span class="pulse-dot mr-2"></span> A Message from Our Director
                         </div>
-                        <span class="badge badge-danger px-2 py-1 font-weight-bold text-uppercase" style="background: rgba(200,25,18,0.25); color: #f87171; border: 1px solid rgba(200,25,18,0.4);">
-                            DIRECTOR'S MESSAGE
-                        </span>
+        
                     </div>
 
                     <video class="video-console-player w-100 rounded d-block" controls autoplay muted loop playsinline preload="auto">
@@ -79,9 +78,7 @@
                     </video>
 
                     <div class="video-console-badges d-flex align-items-center flex-wrap mt-3">
-                        <span class="video-console-badge-item d-inline-flex align-items-center py-1 px-3 rounded small font-weight-bold mr-2 mb-2"><i class="fas fa-shield-alt mr-2"></i> ISO Compliant Standards</span>
-                        <span class="video-console-badge-item d-inline-flex align-items-center py-1 px-3 rounded small font-weight-bold mr-2 mb-2"><i class="fas fa-award mr-2"></i> 29+ Years Industry Trust</span>
-                        <span class="video-console-badge-item d-inline-flex align-items-center py-1 px-3 rounded small font-weight-bold mr-2 mb-2"><i class="fas fa-industry mr-2"></i> Direct OEM Manufacturer</span>
+                        <span class="video-console-badge-item d-inline-flex align-items-center py-1 px-3 rounded small font-weight-bold mr-2 mb-2"><i class="fas fa-shield-alt mr-2"></i> 30+ Years Industry Trust</span>
                     </div>
                 </div>
             </div>
@@ -98,13 +95,13 @@
         <div class="row mb-4">
             <div class="col-lg-8">
                 <span class="section-tag-red d-inline-flex align-items-center font-weight-bold text-uppercase small mb-2">
-                    <i class="fas fa-chart-line mr-2"></i> PROVEN SCALE & OPERATIONAL IMPACT
+                    <i class="fas fa-chart-line mr-2"></i> OUR SCALE
                 </span>
                 <h2 class="section-heading-h2 font-weight-bold mb-3">
                     Moving India’s Industry Forward
                 </h2>
                 <p class="body-lead-text mb-0">
-                    Every day, our hydraulic lifting systems move over <strong>4,000 tons</strong> of industrial materials, keeping production lines, warehouses, and logistics hubs running smoothly.
+                    Three decades, thousands of goods lifts, and every one still backed by the team that built it.
                 </p>
             </div>
         </div>
@@ -116,9 +113,9 @@
                     <div class="metric-card-icon d-inline-flex align-items-center justify-content-center rounded mb-2 mb-md-3 text-danger" style="font-size: 24px;">
                         <i class="fas fa-history"></i>
                     </div>
-                    <div class="metric-num font-weight-bold mb-1 mb-md-2">29<span class="text-danger">+</span> Years</div>
+                    <div class="metric-num font-weight-bold mb-1 mb-md-2">30<span class="text-danger">+</span> Years</div>
                     <div class="h6 font-weight-bold mb-1 mb-md-2">Manufacturing Excellence</div>
-                    <p class="small text-muted m-0">Over three decades of specialized experience in hydraulic engineering.</p>
+                    <p class="small text-muted m-0">Building hydraulic goods lifts in Ahmedabad since 1994</p>
                 </div>
             </div>
 
@@ -128,8 +125,8 @@
                         <i class="fas fa-check-double"></i>
                     </div>
                     <div class="metric-num font-weight-bold mb-1 mb-md-2">3,000<span class="text-danger">+</span></div>
-                    <div class="h6 font-weight-bold mb-1 mb-md-2">Active Customer Units</div>
-                    <p class="small text-muted m-0">Servicing and maintaining thousands of custom installations across India.</p>
+                    <div class="h6 font-weight-bold mb-1 mb-md-2">Lifts Installed</div>
+                    <p class="small text-muted m-0">At plants and warehouses across India, and serviced by our own team.</p>
                 </div>
             </div>
 
@@ -140,7 +137,7 @@
                     </div>
                     <div class="metric-num font-weight-bold mb-1 mb-md-2">4,000<span class="text-danger">+</span></div>
                     <div class="h6 font-weight-bold mb-1 mb-md-2">Tons Moved Daily</div>
-                    <p class="small text-muted m-0">Every day, our systems move 4,000+ tons of industrial materials.</p>
+                    <p class="small text-muted m-0">By our lifts, from 500 kg units to 25-ton heavy lifts.</p>
                 </div>
             </div>
 
@@ -150,8 +147,8 @@
                         <i class="fas fa-cogs"></i>
                     </div>
                     <div class="metric-num font-weight-bold mb-1 mb-md-2">100<span class="text-danger">%</span></div>
-                    <div class="h6 font-weight-bold mb-1 mb-md-2">In-House Capability</div>
-                    <p class="small text-muted m-0">From structural CAD design and component fabrication to final commissioning.</p>
+                    <div class="h6 font-weight-bold mb-1 mb-md-2">Made In-House</div>
+                    <p class="small text-muted m-0">From CAD design and fabrication to installation and commissioning.</p>
                 </div>
             </div>
         </div>
@@ -166,13 +163,13 @@
         <div class="row justify-content-center text-center mb-5">
             <div class="col-xl-8 col-lg-9">
                 <span class="section-tag-red d-inline-flex align-items-center justify-content-center font-weight-bold text-uppercase small mb-2">
-                    <i class="fas fa-tools mr-2"></i> ENGINEERED FOR COMPLEX INDUSTRIAL DEMANDS
+                    <i class="fas fa-tools mr-2"></i> WHERE OUR LIFTS WORK
                 </span>
                 <h2 class="section-heading-h2 font-weight-bold mb-3">
-                    Custom Vertical Material Handling Solutions
+                    Goods Lifts for Every Industrial Site
                 </h2>
                 <p class="body-lead-text mb-0">
-                    As a customer-centric engineering firm, we understand that every industrial site presents unique space, load, and operational challenges. We design custom hydraulic goods lifts engineered to handle demanding vertical transport needs in:
+                    Every site moves different loads, in different spaces. Here's where our lifts are working today
                 </p>
             </div>
         </div>

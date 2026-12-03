@@ -17,6 +17,7 @@ class Products extends Model
     protected $fillable = [
         'product_name',
         'slug',
+        'description',
         'meta_title',
         'meta_description',
         'meta_keywords',

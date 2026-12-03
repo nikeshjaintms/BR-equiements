@@ -1,27 +1,5 @@
     <!-- footer -->
     <footer class="industrial-footer position-relative overflow-hidden">
-        
-        <!-- Top Industrial Strip -->
-        <div class="footer-top-strip py-4">
-            <div class="container-fluid px-xl-5 px-lg-4 px-3" style="max-width: 1720px;">
-                <div class="row align-items-center">
-                    <div class="col-lg-7 mb-3 mb-lg-0">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="header-top-badge"><i class="fas fa-industry mr-1"></i> SINCE 1994</span>
-                            <h4 class="h4 font-weight-bold text-white text-uppercase m-0" style="letter-spacing: 0.5px;">
-                                India’s Foremost <span class="text-danger">Industrial Hydraulic Goods Lift</span> Manufacturer
-                            </h4>
-                        </div>
-                    </div>
-                    <div class="col-lg-5 text-lg-right">
-                        <a href="{{ route('contact_us') }}" class="btn-industrial-primary mb-2">
-                            Request Proposal <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- Main Footer Columns -->
         <div class="footer-main py-5">
             <div class="container-fluid px-xl-5 px-lg-4 px-3" style="max-width: 1720px;">
@@ -33,7 +11,7 @@
                             <img src="{{ asset('img/logo/white-logo.png') }}" class="footer-brand-logo mb-3" alt="VERTIS B. R. Equipments Logo">
                         </a>
                         <p class="footer-about-text mb-4">
-                            <strong>B. R. EQUIPMENTS PVT. LTD.® (VERTIS)</strong> is India’s premier manufacturer specializing in heavy-duty industrial hydraulic goods lifts, flame-proof vertical handling systems, and customized industrial material elevators with complete in-house fabrication since 1994.
+                            Hydraulic goods lifts, designed and built in-house in Ahmedabad since 1994.
                         </p>
                         {{-- <div class="d-flex align-items-center flex-wrap">
                             <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="footer-btn-flyer">
@@ -43,19 +21,27 @@
                     </div>
 
                     <!-- 2. Products & Systems -->
-                    <div class="col-xl-3 col-lg-3 col-md-6 mb-4 mb-lg-0">
-                        <h4 class="footer-heading">Lift Systems</h4>
-                        <ul class="list-unstyled p-0 m-0">
-                            @if(isset($products) && count($products) > 0)
-                                @foreach($products as $prod)
-                                    <li class="footer-link-item mb-2"><a href="{{ route('product', ['products' => $prod->slug]) }}" class="d-inline-flex align-items-center"><i class="fas fa-chevron-right mr-2"></i> {{ $prod->product_name }}</a></li>
-                                @endforeach
-                            @else
-                                <li class="footer-link-item mb-2"><a href="{{ route('product', ['products' => 'hydraulic-goods-lift']) }}" class="d-inline-flex align-items-center"><i class="fas fa-chevron-right mr-2"></i> Hydraulic Goods Lift</a></li>
-                            @endif
-                            <li class="footer-link-item mb-2"><a href="{{ route('about_us') }}" class="d-inline-flex align-items-center"><i class="fas fa-chevron-right mr-2"></i> In-House Manufacturing</a></li>
-                        </ul>
-                    </div>
+                    
+<div class="col-xl-3 col-lg-3 col-md-6 mb-4 mb-lg-0">
+    <h4 class="footer-heading">Lift Systems</h4>
+
+    <ul class="list-unstyled p-0 m-0">
+        <li class="footer-link-item mb-2">
+            
+            Direct System – Bore-Well Type
+        </li>
+
+        <li class="footer-link-item mb-2">
+           
+            Indirect System – Bore-Less
+        </li>
+
+        <li class="footer-link-item mb-2">
+            
+            Flameproof System
+        </li>
+    </ul>
+</div>
 
                     <!-- 3. Industry Sectors -->
                     <div class="col-xl-2 col-lg-2 col-md-6 mb-4 mb-lg-0">
@@ -75,7 +61,7 @@
 
                     <!-- 4. Factory Works & Contact -->
                     <div class="col-xl-3 col-lg-3 col-md-6">
-                        <h4 class="footer-heading">Factory Works</h4>
+                        <h4 class="footer-heading">Contact Us</h4>
                         
                         <div class="d-flex align-items-start mb-3">
                             <div class="footer-contact-icon d-flex align-items-center justify-content-center rounded flex-shrink-0 mr-3 mt-1">

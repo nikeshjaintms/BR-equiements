@@ -128,9 +128,12 @@
                         <p class="small mb-4 quote-desc-text" style="color: #e2e8f0 !important; line-height: 1.6; font-size: 13.5px;">
                             Engineered for 500 kg to 25 Metric Ton heavy payloads with 100% in-house design and fabrication since 1994.
                         </p>
-                        <a href="tel:9879028266" class="btn btn-quote-phone btn-block font-weight-bold py-2 small" style="border-radius: 6px; color: #ffffff !important; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <i class="fas fa-phone text-white" style="color: #ffffff !important; font-size: 13px;"></i> <span class="text-white" style="color: #ffffff !important; font-size: 13px;">+91 98790 28266 / +91 98799 28582</span>
-                        </a>
+                        <div class="btn btn-quote-phone btn-block font-weight-bold py-2 small" style="border-radius: 6px; color: #ffffff !important; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;">
+                            <i class="fas fa-phone text-white" style="color: #ffffff !important; font-size: 13px;"></i>
+                            <a href="tel:+919879028266" class="text-white text-decoration-none" draggable="false" style="color: #ffffff !important; font-size: 13px; user-select: text;">+91 98790 28266</a>
+                            <span class="text-white-50">/</span>
+                            <a href="tel:+919879928582" class="text-white text-decoration-none" draggable="false" style="color: #ffffff !important; font-size: 13px; user-select: text;">+91 98799 28582</a>
+                        </div>
                     </div>
 
                     <!-- 2. Recent Articles Widget -->

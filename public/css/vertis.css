@@ -2982,18 +2982,19 @@ textarea.custom-form-control {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: #1e293b;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 12px;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 14.5px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .hero-spec-chip i {
     color: #c81912;
+    font-size: 15px;
 }
 
 .btn-hero-quote {
@@ -3823,6 +3824,38 @@ body.modal-open .floating_btn {
     background: #ffffff;
     border-bottom: 1px solid #d6e0ed;
     position: relative;
+}
+
+.brand-logos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+}
+
+@media (max-width: 991.98px) {
+    .brand-logos-grid {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .brand-logos-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .brand-logos-grid .brand-item-box {
+        height: 92px;
+        padding: 10px 12px !important;
+        border-radius: 10px;
+    }
+
+    .brand-logos-grid .brand-item-box img {
+        height: 64px;
+        max-height: 64px;
+    }
 }
 
 .brand-slider-wrapper {
@@ -4892,6 +4925,117 @@ video {
         font-size: 14px;
     }
 
+    /* Mobile Drawer Contact & PDF Action Buttons */
+    .mobile-drawer-actions {
+        border-color: var(--border-color, #e2e8f0) !important;
+    }
+
+    .mobile-drawer-phone-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(200, 25, 18, 0.06);
+        border: 1.5px solid rgba(200, 25, 18, 0.25);
+        color: #182c5b !important;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-decoration: none !important;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+    .mobile-drawer-phone-btn:hover {
+        background: rgba(200, 25, 18, 0.12);
+        border-color: #c81912;
+        color: #c81912 !important;
+    }
+
+    .mobile-drawer-phone-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(200, 25, 18, 0.14);
+        color: #c81912;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+
+    .mobile-drawer-phone-text {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 6px;
+        row-gap: 2px;
+        flex: 1;
+        min-width: 0;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .mobile-drawer-pdf-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        padding: 10px 8px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none !important;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+    .mobile-drawer-pdf-btn.is-primary {
+        background: #c81912;
+        border: 1.5px solid #c81912;
+        color: #ffffff !important;
+    }
+
+    .mobile-drawer-pdf-btn.is-primary:hover {
+        background: #a3130d;
+        border-color: #a3130d;
+        color: #ffffff !important;
+    }
+
+    .mobile-drawer-pdf-btn.is-outline {
+        background: rgba(200, 25, 18, 0.08);
+        border: 1.5px solid #c81912;
+        color: #c81912 !important;
+    }
+
+    .mobile-drawer-pdf-btn.is-outline:hover {
+        background: #c81912;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .mobile-drawer-phone-btn {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .mobile-drawer-phone-icon {
+        background: rgba(239, 68, 68, 0.22);
+        color: #ef4444;
+    }
+
+    [data-theme="dark"] .mobile-drawer-pdf-btn.is-outline {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: #ef4444;
+        color: #fca5a5 !important;
+    }
+
     /* Hero Section on Tablets & Mobile (< 992px) - Base / Light Theme */
     .hero-clean-section {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(255, 255, 255, 0.38) 100%), url('../img/hero-dark-lift.jpg') center right / cover no-repeat !important;
@@ -5233,7 +5377,7 @@ video {
     .hero-spec-chips-mobile {
         display: flex !important;
         flex-wrap: wrap !important;
-        gap: 8px !important;
+        gap: 10px !important;
         margin-top: 1.25rem !important;
     }
 
@@ -5243,18 +5387,19 @@ video {
         backdrop-filter: blur(6px) !important;
         -webkit-backdrop-filter: blur(6px) !important;
         color: #1e293b !important;
-        padding: 7px 12px !important;
-        border-radius: 20px !important;
-        font-size: 11.5px !important;
+        padding: 9px 15px !important;
+        border-radius: 50px !important;
+        font-size: 13px !important;
         font-weight: 700 !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 7px !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
     }
 
     .hero-spec-chip i {
         color: #c81912 !important;
+        font-size: 13.5px !important;
     }
 
     /* Dark Theme Mobile Overrides (< 576px) */

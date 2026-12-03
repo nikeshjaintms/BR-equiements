@@ -91,9 +91,12 @@
                     <div class="cluster-help-card bg-white border rounded p-3 mt-4" style="border-left: 3.5px solid #c81912 !important;">
                         <div class="text-muted text-uppercase font-weight-bold" style="font-size: 11px;">Need Site Assessment?</div>
                         <div class="help-title font-weight-bold mt-1" style="color: var(--text-heading); font-size: 13.5px;">Direct Engineering Helpline</div>
-                        <a href="tel:9879028266" class="d-block text-danger font-weight-bold mt-1 text-decoration-none" style="font-size: 14px;">
-                            <i class="fas fa-phone mr-1"></i> +91 98790 28266 , +91 98799 28582
-                        </a>
+                        <div class="d-block text-danger font-weight-bold mt-1" style="font-size: 14px;">
+                            <i class="fas fa-phone mr-1"></i>
+                            <a href="tel:+919879028266" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98790 28266</a>
+                            <span class="mx-1">,</span>
+                            <a href="tel:+919879928582" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98799 28582</a>
+                        </div>
                     </div>
                 </div>
             </div>

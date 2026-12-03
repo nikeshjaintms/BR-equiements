@@ -32,6 +32,7 @@ class ProductsController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255|unique:products,product_name',
+            'description' => 'nullable|string',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'meta_keywords' => 'nullable|string|max:500',
@@ -43,6 +44,7 @@ class ProductsController extends Controller
         $product = new Products();
         $product->product_name = trim($validated['product_name']);
         $product->slug = Str::slug($validated['product_name']);
+        $product->description = $validated['description'] ?? null;
         $product->meta_title = $validated['meta_title'] ?? null;
         $product->meta_description = $validated['meta_description'] ?? null;
         $product->meta_keywords = $validated['meta_keywords'] ?? null;
@@ -74,6 +76,7 @@ class ProductsController extends Controller
     {
         $validated = $request->validate([
             'product_name' => 'required|string|max:255|unique:products,product_name,' . $product->id,
+            'description' => 'nullable|string',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'meta_keywords' => 'nullable|string|max:500',
@@ -84,6 +87,7 @@ class ProductsController extends Controller
 
         $product->product_name = trim($validated['product_name']);
         $product->slug = Str::slug($validated['product_name']);
+        $product->description = $validated['description'] ?? null;
         $product->meta_title = $validated['meta_title'] ?? null;
         $product->meta_description = $validated['meta_description'] ?? null;
         $product->meta_keywords = $validated['meta_keywords'] ?? null;
