@@ -18,13 +18,20 @@
                     <!-- Body -->
                     <tr>
                         <td style="padding:28px; font-size:15px; line-height:1.6; color:#333333;">
-                            {!! $body !!}
-
-                            @if(!empty($imageSrc))
-                                <div style="margin-top:20px; text-align:center;">
-                                    <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; max-height:260px; width:auto; height:auto; object-fit:contain; border-radius:6px; display:inline-block;">
-                                </div>
-                            @endif
+                            @php
+                                $blockOrder = ($contentOrder ?? 'details_first') === 'image_first'
+                                    ? ['image', 'body']
+                                    : ['body', 'image'];
+                            @endphp
+                            @foreach($blockOrder as $block)
+                                @if($block === 'image' && !empty($imageSrc))
+                                    <div style="{{ $loop->first ? 'margin-bottom:20px;' : 'margin-top:20px;' }} text-align:center;">
+                                        <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; max-height:260px; width:auto; height:auto; object-fit:contain; border-radius:6px; display:inline-block;">
+                                    </div>
+                                @elseif($block === 'body')
+                                    <div>{!! $body !!}</div>
+                                @endif
+                            @endforeach
                         </td>
                     </tr>
                     <!-- Footer -->

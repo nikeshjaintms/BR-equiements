@@ -14,5 +14,6 @@ class MailTemplate extends Model
         'subject',
         'body',
         'image',
+        'content_order',
     ];
 }
