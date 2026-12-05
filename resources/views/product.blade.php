@@ -110,7 +110,8 @@
             </div>
 
             <!-- 4 Key Value Metric Cards Row -->
-            <div class="row metric-cards-row auto-scroll-row mt-4 mt-md-5 pt-2 pt-md-3">
+            <div class="mobile-scroll-wrap mt-4 mt-md-5 pt-2 pt-md-3">
+            <div class="row metric-cards-row auto-scroll-row" data-manual-scroll="true">
                 <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mb-3 mb-md-4">
                     <div class="metric-card-item d-flex flex-column h-100 rounded p-3 p-md-4">
                         <div class="metric-icon text-danger mb-2" style="font-size: 24px;"><i
@@ -142,6 +143,8 @@
                         <p class="metric-lbl m-0">Robust hydraulic circuits designed for continuous 24/7 operations.</p>
                     </div>
                 </div>
+            </div>
+            @include('partials.mobile_scroll_controls')
             </div>
 
         </div>
@@ -204,150 +207,130 @@
         </div>
     </section>
 
-  <section id="lift-systems" class="lift-systems-section py-5">
-        <div class="container-fluid px-xl-5 px-lg-4 px-3" style="max-width: 1720px;">
-            <div class="section-header text-center mx-auto mb-5" style="max-width: 760px;">
-                <span class="section-subtitle-tag">ENGINEERED FOR INDUSTRY</span>
-                <h3 class="section-main-title font-weight-bold mb-2">
-                    Choose Right System for Your Site
-                </h3>
-                <p class="section-subtext text-muted mx-auto" style="max-width: 820px;">
-                    Every site is different. See how each hydraulic goods lift system works and where it fits best:
-                </p>
+    @include('partials.lift_systems_section')
+
+    <!-- =========================================================
+         5. APPLICATIONS ACROSS INDUSTRIES (H3)
+         ========================================================= -->
+    <section class="applications-section py-5">
+        <div class="container-fluid px-xl-5 px-lg-4 px-3">
+            <div class="row justify-content-center text-center mb-5">
+                <div class="col-xl-8 col-lg-9">
+                    <span class="section-tag-red d-inline-flex align-items-center justify-content-center font-weight-bold text-uppercase small mb-2">
+                        <i class="fas fa-layer-group mr-2"></i> VERSATILE DEPLOYMENT
+                    </span>
+                    <h2 class="section-heading-h2 font-weight-bold mb-3">
+                        Applications Across Industries
+                    </h2>
+                    <p class="body-lead-text mb-0">
+                        Tailored vertical lifting engineering deployed across India's most critical manufacturing and logistics sectors.
+                    </p>
+                </div>
             </div>
 
-            <div class="row lift-systems-row auto-scroll-row justify-content-center">
-                <!-- 1. Direct System — Outside Building -->
-                <div class="col-xl-4 col-lg-4 col-md-6 col-12 mb-4">
-                    <div class="lift-product-card rounded overflow-hidden h-100 d-flex flex-column"
-                        style="cursor: pointer;" onclick="openProcessGallery('direct_system')"
-                        title="Click to View Direct System Photos">
-                        <a href="{{ asset('img/services/direct_system_installed_outside_building.jpg') }}"
-                            class="lift-card-img-wrap d-block position-relative"
-                            onclick="event.preventDefault(); event.stopPropagation(); openProcessGallery('direct_system');"
-                            title="Click to View Direct System Photos">
-                            <img src="{{ asset('img/services/direct_system_installed_outside_building.jpg') }}"
-                                alt="Direct System Installed Outside Building">
-                            <span class="lift-card-badge">Outside Building</span>
-                            <div class="lift-card-hover-overlay">
-                                <span class="lift-zoom-text"><i class="fas fa-images mr-1"></i> View Photos</span>
+            <div class="mobile-scroll-wrap">
+            <div class="row applications-cards-row auto-scroll-row" data-manual-scroll="true">
+                <!-- 1. Manufacturing Facilities -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="app-card d-flex flex-column h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="app-card-icon">
+                                <i class="fas fa-industry"></i>
                             </div>
-                        </a>
-                        <div class="lift-card-body p-4 d-flex flex-column flex-grow-1 text-center">
-                            <h4 class="lift-card-title font-weight-bold mb-3">
-                                Direct System – With Bore-Well
-                            </h4>
-
-                            <ul class="list-unstyled text-left mb-0">
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Cylinder in a bore-well, directly under the platform.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Best for Heavy Load and High Travel Frequency.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Fits in existing shaft or steel structure.
-                                </li>
-                                <li>
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Easily designed for inside or outside the building.
-                                </li>
-                            </ul>
+                            <span class="app-card-badge">Industry 4.0</span>
+                        </div>
+                        <h3 class="app-card-title mb-2">Manufacturing Facilities</h3>
+                        <p class="app-card-desc mb-3 flex-grow-1">
+                            Moving raw materials, semi-finished assemblies, and heavy machinery seamlessly between production floors and mezzanine levels.
+                        </p>
+                        <div class="app-card-tags mb-3">
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Production Lines</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Mezzanine Storage</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Heavy Inventory</span>
+                        </div>
+                        <div class="app-card-footer pt-3 border-top d-flex align-items-center justify-content-between">
+                            <span class="app-card-meta small font-weight-bold"><i class="fas fa-shield-alt text-danger mr-1"></i> Heavy-Duty Rated</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Indirect System – Bore-Less -->
-                <div class="col-xl-4 col-lg-4 col-md-6 col-12 mb-4">
-                    <div class="lift-product-card rounded overflow-hidden h-100 d-flex flex-column"
-                        style="cursor: pointer;" onclick="openProcessGallery('indirect_system')"
-                        title="Click to View Indirect System Photos">
-                        <a href="{{ asset('img/services/flame_proof.jpg') }}"
-                            class="lift-card-img-wrap d-block position-relative"
-                            onclick="event.preventDefault(); event.stopPropagation(); openProcessGallery('indirect_system');"
-                            title="Click to View Indirect System Photos">
-                            <img src="{{ asset('img/services/flame_proof.jpg') }}"
-                                alt="Flame-Proof Hydraulic Lift System">
-                            <span class="lift-card-badge">Zone 1 & 2 Safe</span>
-                            <div class="lift-card-hover-overlay">
-                                <span class="lift-zoom-text"><i class="fas fa-images mr-1"></i> View Photos</span>
+                <!-- 2. Warehouses & Distribution -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="app-card d-flex flex-column h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="app-card-icon">
+                                <i class="fas fa-warehouse"></i>
                             </div>
-                        </a>
-
-                        <div class="lift-card-body p-4 d-flex flex-column flex-grow-1 text-center">
-
-                            <h4 class="lift-card-title font-weight-bold mb-3">
-                                Indirect System – Bore-Less
-                            </h4>
-
-                            <ul class="list-unstyled text-left mb-0">
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    No borewell, no digging required.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Self-supporting steel structure, no civil shaft needed.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Inside or outside the building.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Single mast for tight spaces, dual mast for heavier loads.
-                                </li>
-                            </ul>
-
+                            <span class="app-card-badge">Logistics Hub</span>
                         </div>
-
+                        <h3 class="app-card-title mb-2">Warehouses & Distribution</h3>
+                        <p class="app-card-desc mb-3 flex-grow-1">
+                            Streamlining high-throughput palletized stock movement, bulk storage vertical transfer, and automated dispatch operations.
+                        </p>
+                        <div class="app-card-tags mb-3">
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Pallet Logistics</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Rapid Transit</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Multi-Tier Racks</span>
+                        </div>
+                        <div class="app-card-footer pt-3 border-top d-flex align-items-center justify-content-between">
+                            <span class="app-card-meta small font-weight-bold"><i class="fas fa-boxes text-danger mr-1"></i> Pallet Truck Ready</span>
+                           
+                        </div>
                     </div>
                 </div>
 
-                <!-- 3. Heavy Load Hydraulic Lift -->
-                <div class="col-xl-4 col-lg-4 col-md-6 col-12 mb-4">
-                    <div class="lift-product-card rounded overflow-hidden h-100 d-flex flex-column"
-                        style="cursor: pointer;" onclick="openProcessGallery('flameproof_system')"
-                        title="Click to View Flameproof System Photos">
-                        <a href="{{ asset('img/services/indirect_single_mast.jpg') }}"
-                            class="lift-card-img-wrap d-block position-relative"
-                            onclick="event.preventDefault(); event.stopPropagation(); openProcessGallery('flameproof_system');"
-                            title="Click to View Flameproof System Photos">
-                            <img src="{{ asset('img/services/indirect_single_mast.jpg') }}"
-                                alt="Indirect Single Mast System">
-                            <span class="lift-card-badge">Single Mast</span>
-                            <div class="lift-card-hover-overlay">
-                                <span class="lift-zoom-text"><i class="fas fa-images mr-1"></i> View Photos</span>
+                <!-- 3. Chemical & Pharma -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="app-card d-flex flex-column h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="app-card-icon">
+                                <i class="fas fa-flask"></i>
                             </div>
-                        </a>
-                        <div class="lift-card-body p-4 d-flex flex-column flex-grow-1 text-center">
-                            <h4 class="lift-card-title font-weight-bold mb-2">Flameproof System </h4>
-                            <ul class="list-unstyled text-left mb-0">
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Flameproof motor, panel and field wiring.
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Suitable for gas groups IIA, IIB and IIC
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    For API, chemical, solvent and pharma areas
-                                </li>
-                                <li>
-                                    <i class="fas fa-check-circle text-success mr-2"></i>
-                                    Available in both direct or indirect systems.
-                                </li>
-                            </ul>
+                            <span class="app-card-badge">Hazardous Zone</span>
+                        </div>
+                        <h3 class="app-card-title mb-2">Chemical & Pharmaceutical</h3>
+                        <p class="app-card-desc mb-3 flex-grow-1">
+                            Engineered with explosion-proof electrics, certified flameproof hydraulic valves, and cleanroom compliant sanitary components.
+                        </p>
+                        <div class="app-card-tags mb-3">
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Flame-Proof (Zone 1/2)</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Cleanroom Safe</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Anti-Corrosive</span>
+                        </div>
+                        <div class="app-card-footer pt-3 border-top d-flex align-items-center justify-content-between">
+                            <span class="app-card-meta small font-weight-bold"><i class="fas fa-certificate text-danger mr-1"></i> ATEX / PESO Ready</span>
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Automotive & Heavy Industry -->
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="app-card d-flex flex-column h-100 p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="app-card-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <span class="app-card-badge">High Tonnage</span>
+                        </div>
+                        <h3 class="app-card-title mb-2">Automotive & Heavy Industry</h3>
+                        <p class="app-card-desc mb-3 flex-grow-1">
+                            High-capacity vertical movement of metal dies, automotive assemblies, casting molds, and heavy industrial machinery parts.
+                        </p>
+                        <div class="app-card-tags mb-3">
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Tool & Die Movement</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Up to 10+ Tons</span>
+                            <span class="app-card-tag"><i class="fas fa-check mr-1 text-danger"></i> Continuous Duty</span>
+                        </div>
+                        <div class="app-card-footer pt-3 border-top d-flex align-items-center justify-content-between">
+                            <span class="app-card-meta small font-weight-bold"><i class="fas fa-weight-hanging text-danger mr-1"></i> Max Structural Rigidity</span>
+                            
                         </div>
                     </div>
                 </div>
             </div>
-
+            @include('partials.mobile_scroll_controls')
+            </div>
         </div>
     </section>
 

@@ -191,17 +191,19 @@
                         </ul>
                     </div>
 
-                    <!-- 4. Download Technical Flyer -->
+                    @if(!empty($brochureUrl))
+                    <!-- 4. Download Company Profile Brochure -->
                     <div class="sidebar-widget bg-white rounded-lg shadow-sm border p-4 text-center">
                         <div class="pdf-icon-circle mx-auto mb-3">
                             <i class="fas fa-file-pdf"></i>
                         </div>
-                        <h4 class="h6 font-weight-bold text-dark mb-1">Official Technical Brochure</h4>
-                        <p class="small text-muted mb-3 brochure-desc-text" style="line-height: 1.5;">Detailed civil foundation requirements and system dimensions.</p>
-                        <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="btn btn-brochure-action font-weight-bold" style="border-radius: 6px; font-size: 13px;">
+                        <h4 class="h6 font-weight-bold text-dark mb-1">{{ $activeBrochure->title ?? 'Company Profile Brochure' }}</h4>
+                        <p class="small text-muted mb-3 brochure-desc-text" style="line-height: 1.5;">Corporate overview, engineering capabilities &amp; credentials.</p>
+                        <a href="{{ $brochureUrl }}" target="_blank" class="btn btn-brochure-action font-weight-bold" style="border-radius: 6px; font-size: 13px;">
                             <i class="fas fa-download mr-1"></i> Download PDF
                         </a>
                     </div>
+                    @endif
 
                 </aside>
             </div>

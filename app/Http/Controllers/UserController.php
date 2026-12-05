@@ -11,6 +11,8 @@ use App\Models\ClientSubCategory;
 use App\Models\PageSeo;
 use App\Models\Blog;
 use App\Models\Popup;
+use App\Models\SectionGallery;
+use App\Models\Brochure;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
@@ -22,7 +24,10 @@ class UserController extends Controller
         $galleries = Gallery::latest()->take(8)->get();
         $seo = PageSeo::getForPage('home');
         $popup = Popup::where('is_active', true)->latest()->first();
-        return view('index', compact('products', 'galleries', 'seo', 'popup'));
+        $sectionGalleryData = SectionGallery::getFrontendData();
+        $processGalleries = $sectionGalleryData['processGalleries'];
+        $systemCovers = $sectionGalleryData['systemCovers'];
+        return view('index', compact('products', 'galleries', 'seo', 'popup', 'processGalleries', 'systemCovers'));
     }
 
     public function about_us(Request $request)
@@ -59,10 +64,13 @@ class UserController extends Controller
             'og_title' => $product->meta_title ?? 'Industrial Hydraulic Goods Lift Manufacturer | B.R. Equipments',
             'og_description' => $product->meta_description ?? 'Custom Hydraulic Goods Lifts built for heavy industrial loads (500 kg to 25 Tons). Low maintenance, power-efficient, & flameproof options. Request a quote today!',
         ];
-        return view('product', compact('product', 'productDetail', 'allProducts', 'seo'));
+        $sectionGalleryData = SectionGallery::getFrontendData();
+        $processGalleries = $sectionGalleryData['processGalleries'];
+        $systemCovers = $sectionGalleryData['systemCovers'];
+        return view('product', compact('product', 'productDetail', 'allProducts', 'seo', 'processGalleries', 'systemCovers'));
     }
 
-    public function our_clients($slug = null)
+    public function our_clients(Request $request, $slug = null)
     {
         $allClientCategories = ClientCategory::all();
 
@@ -80,10 +88,99 @@ class UserController extends Controller
             abort(404);
         }
 
-        $clientSubCategories = ClientSubCategory::with('getClientDetails')->where('category_id', $clientCategory->id)->get();
+        $normalizeCity = function (string $name, ?string $rawSlug = null): array {
+            $slugVal = Str::slug($rawSlug ?: $name);
+            if ($slugVal === 'ahemdabad') {
+                return ['slug' => 'ahmedabad', 'name' => 'Ahmedabad'];
+            }
+            return ['slug' => $slugVal, 'name' => trim($name)];
+        };
+
+        $validCategoryIds = $allClientCategories->pluck('id')->all();
+        $categoriesById = $allClientCategories->keyBy('id');
+
+        $allSubCategories = ClientSubCategory::with('getClientDetails')
+            ->whereIn('category_id', $validCategoryIds)
+            ->get();
+
+        $cityGroups = [];
+        $allClients = collect();
+
+        foreach ($allSubCategories as $sub) {
+            $cat = $categoriesById->get($sub->category_id);
+            if (!$cat) {
+                continue;
+            }
+            $norm = $normalizeCity((string) $sub->sub_category, $sub->slug);
+            $cSlug = $norm['slug'];
+            if (empty($cSlug)) {
+                continue;
+            }
+            $clientCount = $sub->getClientDetails->count();
+            if ($clientCount === 0) {
+                continue;
+            }
+            if (!isset($cityGroups[$cSlug])) {
+                $cityGroups[$cSlug] = [
+                    'slug' => $cSlug,
+                    'name' => $norm['name'],
+                    'count' => 0,
+                ];
+            }
+            if (strtolower($norm['name']) === 'ahmedabad') {
+                $cityGroups[$cSlug]['name'] = 'Ahmedabad';
+            }
+            $cityGroups[$cSlug]['count'] += $clientCount;
+
+            foreach ($sub->getClientDetails as $client) {
+                $client->city_slug = $cSlug;
+                $client->city_name = $cityGroups[$cSlug]['name'];
+                $client->industry_slug = $cat->slug;
+                $client->industry_name = $cat->category_name;
+                $allClients->push($client);
+            }
+        }
+
+        uasort($cityGroups, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+        $allCities = array_values($cityGroups);
+        $totalClientsCount = $allClients->count();
+
+        $reqCityRaw = $request->query('city', '');
+        $selectedCitySlugs = [];
+        if (is_array($reqCityRaw)) {
+            $rawParts = $reqCityRaw;
+        } else {
+            $rawParts = array_filter(explode(',', (string) $reqCityRaw), fn($v) => trim($v) !== '');
+        }
+        foreach ($rawParts as $part) {
+            $cSlug = Str::slug(trim((string) $part));
+            if ($cSlug === 'ahemdabad') {
+                $cSlug = 'ahmedabad';
+            }
+            if ($cSlug === 'all') {
+                $selectedCitySlugs = [];
+                break;
+            }
+            if ($cSlug !== '' && isset($cityGroups[$cSlug])) {
+                $selectedCitySlugs = [$cSlug];
+                break;
+            }
+        }
+
+        $selectedIndustrySlug = 'all';
+
         $seo = PageSeo::getForPage('our_clients');
 
-        return view('our_clients', compact('clientCategory', 'clientSubCategories', 'allClientCategories', 'seo'));
+        return view('our_clients', compact(
+            'clientCategory',
+            'allClientCategories',
+            'allCities',
+            'allClients',
+            'totalClientsCount',
+            'selectedCitySlugs',
+            'selectedIndustrySlug',
+            'seo'
+        ));
     }
 
     public function image_gallery(Request $request)
@@ -158,5 +255,26 @@ class UserController extends Controller
     {
         $seo = PageSeo::getForPage('contact_us');
         return view('contact_us', compact('seo'));
+    }
+
+    /**
+     * Serve the currently active company brochure PDF from backend storage.
+     */
+    public function brochure()
+    {
+        $brochure = Brochure::where('is_active', true)->latest()->first();
+        if (!$brochure || empty($brochure->file)) {
+            abort(404);
+        }
+
+        $path = public_path('brochures/' . $brochure->file);
+        if (!file_exists($path)) {
+            abort(404);
+        }
+
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        ]);
     }
 }

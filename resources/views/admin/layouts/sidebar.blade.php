@@ -53,6 +53,16 @@
                     </ul>
                 </li>
                 <li>
+                    <a href="javascript: void(0);" class="has-arrow waves-effect {{ request()->is('admin/section_galleries*') ? 'mm-active' : '' }}">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Section Galleries</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a href="{{ route('section_galleries.index') }}"><i class="fas fa-images"></i> Manage Section Photos</a></li>
+                        <li><a href="{{ route('section_galleries.create') }}"><i class="fas fa-plus-circle"></i> Upload Section Photos</a></li>
+                    </ul>
+                </li>
+                <li>
                     <a href="javascript: void(0);" class="has-arrow waves-effect {{ request()->is('admin/popups*') ? 'mm-active' : '' }}">
                         <i class="fas fa-window-restore"></i>
                         <span>Popup Modal</span>
@@ -60,6 +70,16 @@
                     <ul class="sub-menu" aria-expanded="false">
                         <li><a href="{{ route('popups.index') }}"><i class="fas fa-list"></i> Popup List</a></li>
                         <li><a href="{{ route('popups.create') }}"><i class="fas fa-plus-circle"></i> Add Popup</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="javascript: void(0);" class="has-arrow waves-effect {{ request()->is('admin/brochures*') ? 'mm-active' : '' }}">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Brochure</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a href="{{ route('brochures.index') }}"><i class="fas fa-list"></i> Brochure List</a></li>
+                        <li><a href="{{ route('brochures.create') }}"><i class="fas fa-upload"></i> Upload Brochure</a></li>
                     </ul>
                 </li>
                 <li>

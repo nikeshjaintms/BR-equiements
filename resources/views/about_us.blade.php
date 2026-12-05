@@ -107,7 +107,8 @@
         </div>
 
         <!-- 4 Key Impact Metric Cards -->
-        <div class="row metric-cards-row auto-scroll-row">
+        <div class="mobile-scroll-wrap">
+        <div class="row metric-cards-row auto-scroll-row" data-manual-scroll="true">
             <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mb-3 mb-md-4">
                 <div class="metric-card d-flex flex-column h-100 rounded p-3 p-md-4">
                     <div class="metric-card-icon d-inline-flex align-items-center justify-content-center rounded mb-2 mb-md-3 text-danger" style="font-size: 24px;">
@@ -152,6 +153,8 @@
                 </div>
             </div>
         </div>
+        @include('partials.mobile_scroll_controls')
+        </div>
     </div>
 </section>
 
@@ -174,7 +177,8 @@
             </div>
         </div>
 
-        <div class="row solutions-cards-row auto-scroll-row mb-4">
+        <div class="mobile-scroll-wrap mb-4">
+        <div class="row solutions-cards-row auto-scroll-row" data-manual-scroll="true">
             <!-- 1. Manufacturing Plants -->
             <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
                 <div class="solution-card d-flex flex-column h-100 bg-white rounded p-4">
@@ -226,6 +230,8 @@
                     </p>
                 </div>
             </div>
+        </div>
+        @include('partials.mobile_scroll_controls')
         </div>
 
         <div class="row justify-content-center">

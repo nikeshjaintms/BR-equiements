@@ -22,6 +22,7 @@ Route::controller(App\Http\Controllers\UserController::class)->group(function ()
     Route::get('/blogs', 'blogs')->name('blogs');
     Route::get('/blog/{slug}', 'blog_detail')->name('blog_detail');
     Route::get('/contact_us', 'contact_us')->name('contact_us');
+    Route::get('/brochure', 'brochure')->name('brochure');
 });
 
 Route::post('send_email', [App\Http\Controllers\MailController::class, 'sendEmail'])->name('send_email');
@@ -53,6 +54,11 @@ Route::group(['prefix' => '/admin'], function () {
 
     Route::resource('galleries', App\Http\Controllers\GalleryController::class);
 
+    Route::post('section_galleries/clear', [App\Http\Controllers\SectionGalleryController::class, 'clear'])->name('section_galleries.clear');
+    Route::resource('section_galleries', App\Http\Controllers\SectionGalleryController::class)->except(['show']);
+    Route::post('section_galleries/{section_gallery}/set-cover', [App\Http\Controllers\SectionGalleryController::class, 'setCover'])->name('section_galleries.set_cover');
+    Route::post('section_galleries/{section_gallery}/toggle-active', [App\Http\Controllers\SectionGalleryController::class, 'toggleActive'])->name('section_galleries.toggle_active');
+
     Route::resource('blogs', App\Http\Controllers\BlogController::class);
 
     Route::resource('seo', App\Http\Controllers\SeoController::class);
@@ -60,6 +66,10 @@ Route::group(['prefix' => '/admin'], function () {
     Route::resource('inquiries', App\Http\Controllers\InquiryController::class);
 
     Route::resource('popups', App\Http\Controllers\PopupController::class);
+
+    Route::post('brochures/upload-chunk', [App\Http\Controllers\BrochureController::class, 'uploadChunk'])->name('brochures.upload_chunk');
+    Route::resource('brochures', App\Http\Controllers\BrochureController::class)->except(['show']);
+    Route::post('brochures/{brochure}/activate', [App\Http\Controllers\BrochureController::class, 'activate'])->name('brochures.activate');
 
     Route::controller(App\Http\Controllers\MailMergeController::class)->prefix('mail-merge')->name('mail_merge.')->group(function () {
         Route::get('/', 'index')->name('index');
