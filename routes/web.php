@@ -36,6 +36,7 @@ Route::group(['prefix' => '/admin'], function () {
 
     Route::controller(App\Http\Controllers\AdminController::class)->group(function () {
         Route::get('', 'index')->name('admin_home')->middleware('CheckRoles');
+        Route::post('/run-command', 'runCommand')->name('admin.run_command')->middleware('CheckRoles');
     });
 
     Route::resource('products', App\Http\Controllers\ProductsController::class);

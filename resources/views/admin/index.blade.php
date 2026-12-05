@@ -19,6 +19,9 @@
             <a href="{{ route('products.create') }}" class="btn btn-primary" style="font-weight: 700; border-radius: 6px; padding: 9px 16px; font-size: 13px;">
                 <i class="fas fa-plus me-1"></i> Add Product
             </a>
+            <button type="button" class="btn btn-dark ms-2" data-bs-toggle="modal" data-bs-target="#runCommandModal" style="font-weight: 700; border-radius: 6px; padding: 9px 16px; font-size: 13px;">
+                <i class="fas fa-terminal me-1"></i> Run Command
+            </button>
         </div>
     </div>
 </div>
@@ -247,6 +250,43 @@
 
     </div>
 
+</div>
+
+@include('flash_data')
+
+<!-- Password-Protected Run Command Modal -->
+<div class="modal fade" id="runCommandModal" tabindex="-1" aria-labelledby="runCommandModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="{{ route('admin.run_command') }}" method="POST">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="runCommandModalLabel"><i class="fas fa-terminal me-2"></i>Run Artisan Command</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="artisan_command" class="form-label">Select Command</label>
+                        <select name="command" id="artisan_command" class="form-select" required>
+                            <option value="migrate --force">php artisan migrate --force</option>
+                            <option value="optimize:clear">php artisan optimize:clear</option>
+                            <option value="cache:clear">php artisan cache:clear</option>
+                            <option value="view:clear">php artisan view:clear</option>
+                            <option value="route:clear">php artisan route:clear</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="command_password" class="form-label">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="password" id="command_password" class="form-control" required placeholder="Enter command password">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Run Command</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 @endsection
