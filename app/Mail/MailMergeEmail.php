@@ -23,16 +23,10 @@ class MailMergeEmail extends Mailable
 
     public function build()
     {
-        $mail = $this->subject($this->emailSubject);
-        $imageSrc = null;
-
-        if ($this->imagePath && file_exists($this->imagePath)) {
-            $imageSrc = $mail->embed($this->imagePath);
-        }
-
-        return $mail->view('emails.mail_merge', [
-            'body' => $this->emailBody,
-            'imageSrc' => $imageSrc,
-        ]);
+        return $this->subject($this->emailSubject)
+            ->view('emails.mail_merge', [
+                'body' => $this->emailBody,
+                'imagePath' => $this->imagePath,
+            ]);
     }
 }

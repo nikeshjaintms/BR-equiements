@@ -32,9 +32,9 @@
                             <a href="{{ route('mail_merge.index') }}" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left mr-1"></i> Back / Edit
                             </a>
-                            <form action="{{ route('mail_merge.send') }}" method="POST" onsubmit="return confirm('Send {{ count($previews) }} email(s) now?');">
+                            <form id="sendMailMergeForm" action="{{ route('mail_merge.send') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="btn btn-success">
+                                <button type="button" id="approveSendBtn" class="btn btn-success">
                                     <i class="fas fa-paper-plane mr-1"></i> Approve &amp; Send All ({{ count($previews) }})
                                 </button>
                             </form>
@@ -72,5 +72,24 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById('approveSendBtn')?.addEventListener('click', function () {
+        Swal.fire({
+            title: 'Send {{ count($previews) }} email(s)?',
+            text: 'This will send the personalized email to all listed recipients.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, Send All'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('sendMailMergeForm').submit();
+            }
+        });
+    });
+</script>
 
 @endsection
