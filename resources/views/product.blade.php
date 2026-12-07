@@ -83,27 +83,30 @@
 
                 <!-- Right: Authentic Manufacturing Image Showcase Card -->
                 <div class="col-12 col-lg-6">
+                    @php
+                        $productImages = isset($product) ? $product->images : collect();
+                        $primaryImage = $productImages->first();
+                        $mainPhotoUrl = $primaryImage ? $primaryImage->image_url : asset('img/services/direct_system_on_struture.jpg');
+                        $mainPhotoAlt = ($primaryImage && !empty($primaryImage->alt_text)) ? $primaryImage->alt_text : ($product->product_name ?? 'VERTIS Industrial Hydraulic Goods Lift');
+                    @endphp
                     <div class="product-display-container p-3">
                         <div class="product-main-img-box position-relative overflow-hidden mb-3">
-                            <img id="mainProductPhoto" src="{{ asset('img/services/direct_system_on_struture.jpg') }}"
-                                alt="VERTIS Industrial Hydraulic Goods Lift" class="img-fluid">
+                            <img id="mainProductPhoto" src="{{ $mainPhotoUrl }}"
+                                alt="{{ $mainPhotoAlt }}" class="img-fluid">
                         </div>
 
-                        <!-- 4 Switchable Thumbnails -->
-                        <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                            <img src="{{ asset('img/services/direct_system_on_struture.jpg') }}" alt="On Structure"
-                                class="product-thumb-item active"
-                                onclick="switchMainImage('{{ asset('img/services/direct_system_on_struture.jpg') }}', this)">
-                            <img src="{{ asset('img/services/direct_system_installed_outside_building.jpg') }}"
-                                alt="Outside Building" class="product-thumb-item"
-                                onclick="switchMainImage('{{ asset('img/services/direct_system_installed_outside_building.jpg') }}', this)">
-                            <img src="{{ asset('img/services/flame_proof.jpg') }}" alt="Flame Proof"
-                                class="product-thumb-item"
-                                onclick="switchMainImage('{{ asset('img/services/flame_proof.jpg') }}', this)">
-                            <img src="{{ asset('img/services/indirect_single_mast.jpg') }}" alt="Indirect Mast"
-                                class="product-thumb-item"
-                                onclick="switchMainImage('{{ asset('img/services/indirect_single_mast.jpg') }}', this)">
-                        </div>
+                        @if($productImages->count() > 1)
+                            <!-- Switchable Thumbnails -->
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                                @foreach($productImages as $idx => $pImg)
+                                    <img src="{{ $pImg->image_url }}"
+                                        data-src="{{ $pImg->image_url }}"
+                                        alt="{{ $pImg->alt_text ?: ($product->product_name ?? 'Product Image') }}"
+                                        class="product-thumb-item {{ $idx === 0 ? 'active' : '' }}"
+                                        onclick="switchMainImage(this.getAttribute('data-src'), this)">
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
 

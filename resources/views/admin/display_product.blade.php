@@ -44,6 +44,7 @@
                                 <tr>
                                     <th style="width: 70px;">#</th>
                                     <th>Product Name</th>
+                                    <th>Images</th>
                                     <th>Slug / Route</th>
                                     <th style="width: 150px;">Created Date</th>
                                     <th style="width: 100px;" class="text-end">Actions</th>
@@ -55,6 +56,16 @@
                                     <td style="color: #64748b; font-weight: 700;">{{ $index + 1 }}</td>
                                     <td>
                                         <span style="font-weight: 700; color: #182c5b; font-size: 14.5px;">{{ $product->product_name }}</span>
+                                    </td>
+                                    <td>
+                                        @if($product->images->isNotEmpty())
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="{{ $product->images->first()->image_url }}" alt="{{ $product->product_name }}" style="height: 36px; width: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #e2e8f0;">
+                                                <span class="badge bg-info">{{ $product->images->count() }} {{ $product->images->count() === 1 ? 'Image' : 'Images' }}</span>
+                                            </div>
+                                        @else
+                                            <span class="badge bg-secondary">0 Images</span>
+                                        @endif
                                     </td>
                                     <td>
                                         <code style="background: #f1f5fa; padding: 4px 8px; border-radius: 4px; color: #0369a1; font-size: 12.5px;">{{ $product->slug }}</code>

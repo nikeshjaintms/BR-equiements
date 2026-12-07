@@ -25,7 +25,7 @@
                 <div class="card-body">
                     @include('flash_data')
 
-                    <form action="{{ route('products.store') }}" method="POST">
+                    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         
                         <!-- 1. Basic Product Info -->
@@ -45,6 +45,8 @@
                                 <small class="text-muted">Displayed in the Product Overview section on the product page.</small>
                             </div>
                         </div>
+
+                        @include('admin.partials.product_images_fields')
 
                         <!-- 2. SEO & Metadata Section -->
                         <div class="mb-4">

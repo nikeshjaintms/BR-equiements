@@ -52,6 +52,7 @@ class UserController extends Controller
 
         $productDetail = null;
         if ($product) {
+            $product->load('images');
             $productDetail = ProductDetails::with('getProduct')->where('product', $product->id)->first();
         }
 
@@ -63,6 +64,7 @@ class UserController extends Controller
             'canonical_url' => url('/product/' . ($product->slug ?? 'hydraulic-goods-lift')),
             'og_title' => $product->meta_title ?? 'Industrial Hydraulic Goods Lift Manufacturer | B.R. Equipments',
             'og_description' => $product->meta_description ?? 'Custom Hydraulic Goods Lifts built for heavy industrial loads (500 kg to 25 Tons). Low maintenance, power-efficient, & flameproof options. Request a quote today!',
+            'og_image' => ($product && $product->images->isNotEmpty()) ? $product->images->first()->image_url : asset('img/services/direct_system_on_struture.jpg'),
         ];
         $sectionGalleryData = SectionGallery::getFrontendData();
         $processGalleries = $sectionGalleryData['processGalleries'];

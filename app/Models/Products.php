@@ -30,4 +30,11 @@ class Products extends Model
             $question->slug = Str::slug($question->product_name);
         });
     }
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class, 'product_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
 }

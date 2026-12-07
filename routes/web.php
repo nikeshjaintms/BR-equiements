@@ -39,6 +39,7 @@ Route::group(['prefix' => '/admin'], function () {
         Route::post('/run-command', 'runCommand')->name('admin.run_command')->middleware('CheckRoles');
     });
 
+    Route::post('products/upload-image-chunk', [App\Http\Controllers\ProductsController::class, 'uploadImageChunk'])->name('products.upload_image_chunk');
     Route::resource('products', App\Http\Controllers\ProductsController::class);
 
     Route::resource('product_details', App\Http\Controllers\ProductDetailsController::class);
