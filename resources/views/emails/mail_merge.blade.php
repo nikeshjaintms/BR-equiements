@@ -19,14 +19,22 @@
                     <tr>
                         <td style="padding:28px; font-size:15px; line-height:1.6; color:#333333;">
                             @php
+                                $resolvedImageSrc = $imageSrc ?? null;
+                                if (empty($resolvedImageSrc) && !empty($imagePath) && file_exists($imagePath)) {
+                                    if (isset($message) && method_exists($message, 'embed')) {
+                                        $resolvedImageSrc = $message->embed($imagePath);
+                                    } else {
+                                        $resolvedImageSrc = asset('mail_merge_images/' . basename($imagePath));
+                                    }
+                                }
                                 $blockOrder = ($contentOrder ?? 'details_first') === 'image_first'
                                     ? ['image', 'body']
                                     : ['body', 'image'];
                             @endphp
                             @foreach($blockOrder as $block)
-                                @if($block === 'image' && !empty($imageSrc))
+                                @if($block === 'image' && !empty($resolvedImageSrc))
                                     <div style="{{ $loop->first ? 'margin-bottom:20px;' : 'margin-top:20px;' }} text-align:center;">
-                                        <img src="{{ $imageSrc }}" alt="Email Image" style="max-width:100%; max-height:260px; width:auto; height:auto; object-fit:contain; border-radius:6px; display:inline-block;">
+                                        <img src="{{ $resolvedImageSrc }}" alt="Email Image" style="max-width:100%; max-height:260px; width:auto; height:auto; object-fit:contain; border-radius:6px; display:inline-block;">
                                     </div>
                                 @elseif($block === 'body')
                                     <div>{!! $body !!}</div>

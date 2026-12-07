@@ -42,6 +42,8 @@
                             <small class="text-muted">Supported: JPG, PNG, GIF, SVG, WebP (max 10MB)</small>
                         </div>
 
+                        @include('admin.partials.popup_size_fields')
+
                         <div class="mb-4 form-check">
                             <input type="checkbox" name="is_active" id="is_active" class="form-check-input" value="1" checked>
                             <label for="is_active" class="form-check-label">Set as Active Popup (deactivates other popups)</label>

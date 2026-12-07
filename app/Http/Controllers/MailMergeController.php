@@ -260,7 +260,11 @@ class MailMergeController extends Controller
             $message .= " {$failedCount} failed (check logs).";
         }
 
-        return redirect()->route('mail_merge.index')->with('success', $message);
+        $flashType = ($sentCount === 0 && $failedCount > 0)
+            ? 'danger'
+            : ($failedCount > 0 ? 'warning' : 'success');
+
+        return redirect()->route('mail_merge.index')->with($flashType, $message);
     }
 
     private function renderTemplate(string $template, array $row): string

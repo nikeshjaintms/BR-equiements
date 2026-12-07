@@ -527,6 +527,12 @@
     @include('partials.process_gallery_script')
 
     @if (isset($popup) && $popup->image)
+        @php
+            $pcWidth = (int) ($popup->pc_width ?: 600);
+            $pcHeightCss = !empty($popup->pc_height) ? ('min(' . (int) $popup->pc_height . 'px, 88vh)') : '85vh';
+            $mobileWidth = (int) ($popup->mobile_width ?: 340);
+            $mobileHeightCss = !empty($popup->mobile_height) ? ('min(' . (int) $popup->mobile_height . 'px, 85vh)') : '80vh';
+        @endphp
         <style>
             #sitePopupModal {
                 display: flex;
@@ -547,11 +553,11 @@
 
             #sitePopupModal .popup-card {
                 position: relative;
-                max-width: 600px;
-                width: 100%;
+                width: {{ !empty($popup->pc_height) ? 'fit-content' : '100%' }};
+                max-width: min({{ $pcWidth }}px, calc(100vw - 32px));
                 background: #fff;
                 border-radius: 10px;
-                overflow: hidden;
+                overflow: visible;
                 box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
                 opacity: 0;
                 transform: translateY(40px) scale(0.95);
@@ -563,24 +569,58 @@
                 transform: translateY(0) scale(1);
             }
 
+            #sitePopupModal .popup-modal-img {
+                width: {{ !empty($popup->pc_height) ? 'auto' : '100%' }};
+                max-width: 100%;
+                height: auto;
+                display: block;
+                border-radius: 10px;
+                max-height: {{ $pcHeightCss }};
+                object-fit: contain;
+            }
+
+            @media (max-width: 767.98px) {
+                #sitePopupModal .popup-card {
+                    width: {{ !empty($popup->mobile_height) ? 'fit-content' : '100%' }};
+                    max-width: min({{ $mobileWidth }}px, calc(100vw - 32px));
+                }
+
+                #sitePopupModal .popup-modal-img {
+                    width: {{ !empty($popup->mobile_height) ? 'auto' : '100%' }};
+                    max-height: {{ $mobileHeightCss }};
+                }
+            }
+
             #closeSitePopupModal {
                 position: absolute;
-                top: 10px;
-                right: 10px;
-                z-index: 2;
-                width: 36px;
-                height: 36px;
-                border: none;
+                top: -9px;
+                right: -9px;
+                z-index: 3;
+                width: 22px;
+                height: 22px;
+                padding: 0;
+                border: 2px solid #fff;
                 border-radius: 50%;
-                background: rgba(0, 0, 0, 0.7);
+                background: rgba(15, 23, 42, 0.9);
                 color: #fff;
-                font-size: 22px;
+                font-size: 13px;
                 line-height: 1;
                 cursor: pointer;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 transition: background 0.2s ease, transform 0.2s ease;
+            }
+
+            @media (max-width: 767.98px) {
+                #closeSitePopupModal {
+                    top: -8px;
+                    right: -8px;
+                    width: 20px;
+                    height: 20px;
+                    font-size: 12px;
+                }
             }
 
             #closeSitePopupModal:hover {
@@ -593,12 +633,10 @@
                 <button type="button" id="closeSitePopupModal" aria-label="Close popup">&times;</button>
                 @if ($popup->link)
                     <a href="{{ $popup->link }}" target="_blank" rel="noopener noreferrer" style="display:block;">
-                        <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}"
-                            style="width:100%; height:auto; display:block; max-height:85vh; object-fit:contain;">
+                        <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}" class="popup-modal-img">
                     </a>
                 @else
-                    <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}"
-                        style="width:100%; height:auto; display:block; max-height:85vh; object-fit:contain;">
+                    <img src="{{ asset('popup/' . $popup->image) }}" alt="{{ $popup->title ?? 'Popup' }}" class="popup-modal-img">
                 @endif
             </div>
         </div>

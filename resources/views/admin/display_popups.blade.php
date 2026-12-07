@@ -42,6 +42,7 @@
                                     <th>Image</th>
                                     <th>Title</th>
                                     <th>Link</th>
+                                    <th>Size (PC / Mobile)</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
@@ -60,6 +61,10 @@
                                             @else
                                                 -
                                             @endif
+                                        </td>
+                                        <td class="small">
+                                            <div><strong>PC:</strong> {{ $popup->pc_width ?? 600 }}px &times; {{ $popup->pc_height ? $popup->pc_height . 'px' : 'Auto' }}</div>
+                                            <div><strong>Mobile:</strong> {{ $popup->mobile_width ?? 340 }}px &times; {{ $popup->mobile_height ? $popup->mobile_height . 'px' : 'Auto' }}</div>
                                         </td>
                                         <td>
                                             @if($popup->is_active)
@@ -83,7 +88,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted">No popups uploaded yet.</td>
+                                        <td colspan="7" class="text-center text-muted">No popups uploaded yet.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
