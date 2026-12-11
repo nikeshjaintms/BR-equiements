@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendMailMergeJob;
 use App\Mail\MailMergeEmail;
 use App\Models\MailTemplate;
 use App\Services\ExcelReader;
@@ -161,27 +162,24 @@ class MailMergeController extends Controller
             return redirect()->route('mail_merge.index')->with('error', 'No pending mail merge batch found. Please upload and preview again.');
         }
 
-        $sentCount = 0;
-        $failedCount = 0;
+        $batchSize = 50;
+        $chunks = array_chunk($queue, $batchSize);
 
-        foreach ($queue as $item) {
-            try {
-                Mail::to($item['to'])->send(new MailMergeEmail($item['subject'], $item['body'], $imagePath));
-                $sentCount++;
-            } catch (\Throwable $e) {
-                $failedCount++;
-                Log::error('MailMerge send failed for ' . $item['to'] . ': ' . $e->getMessage());
-            }
+        foreach ($chunks as $index => $chunk) {
+            $delayMinutes = $index * 3;
+            SendMailMergeJob::dispatch($chunk, $imagePath)
+                ->delay(now()->addMinutes($delayMinutes));
         }
 
         session()->forget(['mail_merge_queue', 'mail_merge_image_path']);
 
-        $message = "Mail merge completed: {$sentCount} email(s) sent.";
-        if ($failedCount > 0) {
-            $message .= " {$failedCount} failed (check logs).";
-        }
+        $total = count($queue);
+        $batches = count($chunks);
 
-        return redirect()->route('mail_merge.index')->with('success', $message);
+        return redirect()->route('mail_merge.index')->with(
+            'success',
+            "Mail merge queued: {$total} email(s) scheduled across {$batches} batch(es) (50 emails every 3 minutes)."
+        );
     }
 
     private function renderTemplate(string $template, array $row): string
