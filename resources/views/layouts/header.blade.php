@@ -105,9 +105,9 @@
                         <li class="nav-item {{ request()->routeIs('image_gallery') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('image_gallery') }}">Gallery</a>
                         </li>
-                        <li class="nav-item {{ request()->routeIs('blogs') || request()->routeIs('blog_detail') || request()->is('blog*') ? 'active' : '' }}">
+                        {{-- <li class="nav-item {{ request()->routeIs('blogs') || request()->routeIs('blog_detail') || request()->is('blog*') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('blogs') }}">Blogs</a>
-                        </li>
+                        </li> --}}
                         <li class="nav-item {{ request()->routeIs('contact_us') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('contact_us') }}">Contact Us</a>
                         </li>
