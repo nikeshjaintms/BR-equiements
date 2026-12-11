@@ -38,4 +38,14 @@ class ClientSubCategory extends Model
     public function getClientDetails() {
         return $this->hasMany(ClientDetails::class,'sub_category','id');
     }
+
+    public function clients()
+    {
+        return $this->belongsToMany(
+            ClientDetails::class,
+            'client_detail_sub_categories',
+            'client_sub_category_id',
+            'client_detail_id'
+        )->withTimestamps();
+    }
 }

@@ -17,6 +17,7 @@ class Products extends Model
     protected $fillable = [
         'product_name',
         'slug',
+        'description',
         'meta_title',
         'meta_description',
         'meta_keywords',
@@ -28,5 +29,12 @@ class Products extends Model
         static::creating(function ($question) {
             $question->slug = Str::slug($question->product_name);
         });
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class, 'product_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 }

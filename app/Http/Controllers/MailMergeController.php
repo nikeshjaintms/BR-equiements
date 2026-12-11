@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\SendMailMergeJob;
 use App\Mail\MailMergeEmail;
+use App\Models\MailContact;
 use App\Models\MailTemplate;
 use App\Services\ExcelReader;
 use Illuminate\Http\Request;
@@ -16,10 +17,22 @@ class MailMergeController extends Controller
     {
         $templates = MailTemplate::latest()->get();
         $selectedTemplate = null;
+        $draft = [];
+
         if ($request->filled('template_id')) {
             $selectedTemplate = MailTemplate::find($request->input('template_id'));
+            session()->forget('mail_merge_draft');
+        } elseif ($request->boolean('back')) {
+            $draft = session('mail_merge_draft', []);
+            if (!empty($draft['template_id'])) {
+                $selectedTemplate = MailTemplate::find($draft['template_id']);
+            }
+        } else {
+            session()->forget('mail_merge_draft');
         }
-        return view('admin.mail_merge', compact('templates', 'selectedTemplate'));
+
+        $savedContactsCount = MailContact::count();
+        return view('admin.mail_merge', compact('templates', 'selectedTemplate', 'savedContactsCount', 'draft'));
     }
 
     public function deleteTemplate(MailTemplate $template)
@@ -39,14 +52,17 @@ class MailMergeController extends Controller
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+            'content_order' => 'nullable|in:details_first,image_first',
         ], [
             'excel_file.mimes' => 'Please upload a valid .xlsx or .csv file.',
         ]);
 
         $emailCol = trim($request->input('email_column') ?: 'email');
+        $excelFileName = null;
 
         if ($request->hasFile('excel_file')) {
             $file = $request->file('excel_file');
+            $excelFileName = $file->getClientOriginalName();
             $ext = strtolower($file->getClientOriginalExtension());
             if ($ext === 'txt') {
                 $ext = 'csv';
@@ -64,6 +80,48 @@ class MailMergeController extends Controller
             if (empty($rows)) {
                 return back()->withInput()->with('error', 'The uploaded file has no data rows.');
             }
+
+            if (!in_array($emailCol, $headers, true)) {
+                return back()->withInput()->with('error', "Column '{$emailCol}' was not found in the Excel headers: " . implode(', ', $headers));
+            }
+
+            if ($request->boolean('save_contacts')) {
+                foreach ($rows as $row) {
+                    $toEmail = strtolower(trim($row[$emailCol] ?? ''));
+                    if (filter_var($toEmail, FILTER_VALIDATE_EMAIL) && !MailContact::where('email', $toEmail)->exists()) {
+                        MailContact::create([
+                            'name' => $row['name'] ?? ($row['Name'] ?? null),
+                            'email' => $toEmail,
+                            'phone' => $row['phone'] ?? ($row['Phone'] ?? null),
+                            'company' => $row['company'] ?? ($row['Company'] ?? null),
+                            'city' => $row['city'] ?? ($row['City'] ?? null),
+                            'product' => $row['product'] ?? ($row['Product'] ?? null),
+                            'extra_data' => $row,
+                        ]);
+                    }
+                }
+            }
+        } elseif ($request->boolean('use_saved_contacts')) {
+            $contacts = MailContact::all();
+            if ($contacts->isEmpty()) {
+                return back()->withInput()->with('error', 'No saved contacts found in database.');
+            }
+            $headers = ['name', 'email', 'phone', 'company', 'city', 'product'];
+            $rows = $contacts->map(function ($c) {
+                return array_merge($c->extra_data ?? [], [
+                    'name' => $c->name ?? '',
+                    'email' => $c->email,
+                    'phone' => $c->phone ?? '',
+                    'company' => $c->company ?? '',
+                    'city' => $c->city ?? '',
+                    'product' => $c->product ?? '',
+                ]);
+            })->toArray();
+            $emailCol = 'email';
+        } elseif ($request->boolean('keep_previous_excel') && !empty(session('mail_merge_draft.excel_rows'))) {
+            $headers = session('mail_merge_draft.excel_headers', []);
+            $rows = session('mail_merge_draft.excel_rows', []);
+            $excelFileName = session('mail_merge_draft.excel_file_name');
 
             if (!in_array($emailCol, $headers, true)) {
                 return back()->withInput()->with('error', "Column '{$emailCol}' was not found in the Excel headers: " . implode(', ', $headers));
@@ -127,12 +185,15 @@ class MailMergeController extends Controller
             $imageUrl = asset('mail_merge_images/' . $savedImageName);
         }
 
+        $contentOrder = $request->input('content_order', 'details_first');
+
         if ($request->boolean('save_template') && $request->filled('template_name')) {
             $templateData = [
                 'name' => trim($request->input('template_name')),
                 'subject' => $subjectTemplate,
                 'body' => $bodyTemplate,
                 'image' => $savedImageName,
+                'content_order' => $contentOrder,
             ];
             if ($request->filled('template_id')) {
                 MailTemplate::where('id', $request->input('template_id'))->update($templateData);
@@ -144,6 +205,22 @@ class MailMergeController extends Controller
         session([
             'mail_merge_queue' => $previews,
             'mail_merge_image_path' => $imagePath,
+            'mail_merge_content_order' => $contentOrder,
+            'mail_merge_draft' => [
+                'template_id' => $request->input('template_id'),
+                'existing_image' => $savedImageName,
+                'email_column' => $emailCol,
+                'save_contacts' => $request->boolean('save_contacts'),
+                'use_saved_contacts' => $request->boolean('use_saved_contacts'),
+                'subject' => $subjectTemplate,
+                'body' => $bodyTemplate,
+                'content_order' => $contentOrder,
+                'save_template' => $request->boolean('save_template'),
+                'template_name' => $request->input('template_name'),
+                'excel_file_name' => $excelFileName,
+                'excel_headers' => $excelFileName ? $headers : [],
+                'excel_rows' => $excelFileName ? $rows : [],
+            ],
         ]);
 
         return view('admin.mail_merge_preview', [
@@ -151,6 +228,7 @@ class MailMergeController extends Controller
             'skipped' => $skipped,
             'headers' => $headers,
             'imageUrl' => $imageUrl,
+            'contentOrder' => $contentOrder,
         ]);
     }
 
@@ -158,6 +236,7 @@ class MailMergeController extends Controller
     {
         $queue = session('mail_merge_queue', []);
         $imagePath = session('mail_merge_image_path');
+        $contentOrder = session('mail_merge_content_order', 'details_first');
         if (empty($queue)) {
             return redirect()->route('mail_merge.index')->with('error', 'No pending mail merge batch found. Please upload and preview again.');
         }
@@ -171,7 +250,7 @@ class MailMergeController extends Controller
                 ->delay(now()->addMinutes($delayMinutes));
         }
 
-        session()->forget(['mail_merge_queue', 'mail_merge_image_path']);
+        session()->forget(['mail_merge_queue', 'mail_merge_image_path', 'mail_merge_content_order', 'mail_merge_draft']);
 
         $total = count($queue);
         $batches = count($chunks);

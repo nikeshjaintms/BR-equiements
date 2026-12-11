@@ -49,6 +49,8 @@
                             <small class="text-muted">Leave blank to keep the current image.</small>
                         </div>
 
+                        @include('admin.partials.popup_size_fields', ['popup' => $popup])
+
                         <div class="mb-4 form-check">
                             <input type="checkbox" name="is_active" id="is_active" class="form-check-input" value="1" {{ old('is_active', $popup->is_active) ? 'checked' : '' }}>
                             <label for="is_active" class="form-check-label">Set as Active Popup (deactivates other popups)</label>

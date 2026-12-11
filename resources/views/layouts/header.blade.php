@@ -19,12 +19,14 @@
 
                 <!-- Right Hotline -->
                  <div class="d-flex align-items-center flex-nowrap header-top-left" style="min-width: 140px;">
-                    <a href="tel:9879028266" class="top-phone-link d-inline-flex align-items-center">
+                    <div class="top-phone-link d-inline-flex align-items-center">
                         <span class="header-phone-icon-wrap mr-2">
                             <i class="fas fa-phone"></i>
                         </span>
-                        <span>+91 98790 28266,  +91 98799 28582</span>
-                    </a>
+                        <a href="tel:+919879028266" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98790 28266</a>
+                        <span class="mx-1">,</span>
+                        <a href="tel:+919879928582" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98799 28582</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -40,11 +42,7 @@
                     <a class="navbar-brand brand-container m-0" href="{{ route('home') }}">
                         <img src="{{ asset('img/logo/vertis_logo_new.png') }}" alt="VERTIS Logo" class="brand-logo-light">
                         <img src="{{ asset('img/logo/white-logo.png') }}" alt="VERTIS Logo" class="brand-logo-dark">
-                        <div class="brand-meta">
-                            <span class="brand-meta-title">B. R. Equipments Pvt. Ltd.®</span>
-                            <span class="brand-meta-sub">Industrial Hydraulic Goods Lifts</span>
-                            <span class="brand-meta-since">SINCE 1994</span>
-                        </div>
+                       
                     </a>
 
                     <!-- Mobile Header Right Actions (Theme Switcher + Mobile Toggler) -->
@@ -107,39 +105,21 @@
                         <li class="nav-item {{ request()->routeIs('image_gallery') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('image_gallery') }}">Gallery</a>
                         </li>
-                        <li class="nav-item {{ request()->routeIs('blogs') || request()->routeIs('blog_detail') || request()->is('blog*') ? 'active' : '' }}">
+                        {{-- <li class="nav-item {{ request()->routeIs('blogs') || request()->routeIs('blog_detail') || request()->is('blog*') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('blogs') }}">Blogs</a>
-                        </li>
+                        </li> --}}
                         <li class="nav-item {{ request()->routeIs('contact_us') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('contact_us') }}">Contact Us</a>
                         </li>
 
-                        <!-- Desktop Brochure Dropdown (2 PDFs) -->
-                        <li class="nav-item dropdown d-none d-lg-flex align-items-center ml-lg-2">
-                            <a class="header-brochure-btn dropdown-toggle" href="javascript:;" id="brochureDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fas fa-file-pdf mr-1"></i> Brochure <i class="fas fa-chevron-down ml-1" style="font-size: 10px; opacity: 0.85;"></i>
+                        <!-- Desktop Company Profile Brochure -->
+                        @if(!empty($brochureUrl))
+                        <li class="nav-item d-none d-lg-flex align-items-center ml-lg-2">
+                            <a class="header-brochure-btn" href="{{ $brochureUrl }}" target="_blank" title="{{ $activeBrochure->title ?? 'Company Profile Brochure' }}">
+                                <i class="fas fa-file-pdf mr-1"></i> Brochure
                             </a>
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="brochureDropdown" style="min-width: 290px; right: 0; left: auto;">
-                                <a class="dropdown-item py-2.5 px-3 d-flex align-items-center" href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank">
-                                    <div class="mr-3 text-danger" style="font-size: 18px;">
-                                        <i class="fas fa-file-pdf"></i>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 700; font-size: 13.5px; line-height: 1.2;">Product Brochure</div>
-                                        <div class="text-muted small" style="font-size: 11px;">Goods Lift Models & Specs (Flyer)</div>
-                                    </div>
-                                </a>
-                                <a class="dropdown-item py-2.5 px-3 d-flex align-items-center" href="{{ asset('img/vertis_profile.pdf') }}" target="_blank">
-                                    <div class="mr-3 text-danger" style="font-size: 18px;">
-                                        <i class="fas fa-building"></i>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 700; font-size: 13.5px; line-height: 1.2;">Company Profile</div>
-                                        <div class="text-muted small" style="font-size: 11px;">Corporate Overview & Credentials</div>
-                                    </div>
-                                </a>
-                            </div>
                         </li>
+                        @endif
                     
                         <!-- Desktop Theme Switcher (Far Right) -->
                         <li class="nav-item d-none d-lg-flex align-items-center ml-lg-2">
@@ -161,26 +141,24 @@
                     </ul>
 
                     <!-- Mobile Contact Action Strip (Inside Mobile Drawer) -->
-                    <div class="d-lg-none mt-3 pt-3 border-top" style="border-color: var(--border-color, #e2e8f0) !important;">
-                        <div class="d-flex flex-column gap-2">
-                            <a href="tel:9879028266" class="btn btn-sm btn-outline-danger text-left font-weight-bold mb-2 d-flex align-items-center" style="border-radius: 6px;">
-                                <span class="mr-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 26px; height: 26px; border-radius: 50%; background: rgba(230,57,70,0.15); color: #e63946;">
-                                    <i class="fas fa-phone" style="font-size: 11px;"></i>
+                    <div class="d-lg-none mt-3 pt-3 border-top mobile-drawer-actions">
+                        <div class="d-flex flex-column" style="gap: 10px;">
+                            <div class="mobile-drawer-phone-btn">
+                                <span class="mobile-drawer-phone-icon">
+                                    <i class="fas fa-phone"></i>
                                 </span>
-                                <span>+91 98790 28266,  +91 98799 28582</span>
-                            </a>
-                            <div class="row no-gutters">
-                                <div class="col-6 pr-1">
-                                    <a href="{{ asset('img/vertis_flyer_one.pdf') }}" target="_blank" class="btn btn-sm btn-danger text-white font-weight-bold text-center w-100" style="font-size: 11.5px; padding: 7px 6px;">
-                                        <i class="fas fa-file-pdf mr-1"></i> Product Flyer
-                                    </a>
-                                </div>
-                                <div class="col-6 pl-1">
-                                    <a href="{{ asset('img/vertis_profile.pdf') }}" target="_blank" class="btn btn-sm btn-outline-danger font-weight-bold text-center w-100" style="font-size: 11.5px; padding: 7px 6px; background: rgba(200, 25, 18, 0.08);">
-                                        <i class="fas fa-building mr-1"></i> Profile PDF
-                                    </a>
+                                <div class="mobile-drawer-phone-text">
+                                    <span><a href="tel:+919879028266" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98790 28266</a>,</span>
+                                    <a href="tel:+919879928582" class="text-reset text-decoration-none" draggable="false" style="user-select: text;">+91 98799 28582</a>
                                 </div>
                             </div>
+                            @if(!empty($brochureUrl))
+                            <div>
+                                <a href="{{ $brochureUrl }}" target="_blank" class="mobile-drawer-pdf-btn is-primary">
+                                    <i class="fas fa-file-pdf"></i> <span>{{ $activeBrochure->title ?? 'Company Profile Brochure' }}</span>
+                                </a>
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -25,7 +25,7 @@
                 <div class="card-body">
                     @include('flash_data')
 
-                    <form action="{{ route('products.update', $product->id) }}" method="POST">
+                    <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
                         
@@ -39,7 +39,15 @@
                                 <input id="product_name" name="product_name" type="text" class="form-control form-control-lg" value="{{ old('product_name', $product->product_name) }}" required>
                                 <small class="text-muted">Slug: <code>/product/{{ $product->slug }}</code></small>
                             </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">Product Description</label>
+                                <textarea id="description" name="description" class="form-control" rows="4" placeholder="Enter detailed product overview / description...">{{ old('description', $product->description) }}</textarea>
+                                <small class="text-muted">Displayed in the Product Overview section on the product page.</small>
+                            </div>
                         </div>
+
+                        @include('admin.partials.product_images_fields', ['product' => $product])
 
                         <!-- 2. SEO & Metadata Section -->
                         <div class="mb-4">

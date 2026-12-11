@@ -52,11 +52,15 @@
                                         <div style="font-weight: 700; color: #182c5b; font-size: 14.5px;">{{ $inquiry->name }}</div>
                                     </td>
                                     <td>
-                                        <div>
-                                            <a href="tel:{{ $inquiry->phone }}" class="text-decoration-none font-weight-bold" style="color: #c81912; font-size: 13.5px;">
-                                                <i class="fas fa-phone-alt mr-1"></i> {{ $inquiry->phone }}
-                                            </a>
-                                        </div>
+                                        @if(!empty($inquiry->phone))
+                                            <div>
+                                                <a href="tel:{{ $inquiry->phone }}" class="text-decoration-none font-weight-bold" style="color: #c81912; font-size: 13.5px;">
+                                                    <i class="fas fa-phone-alt mr-1"></i> {{ $inquiry->phone }}
+                                                </a>
+                                            </div>
+                                        @else
+                                            <div class="text-muted small">No mobile provided</div>
+                                        @endif
                                         <div class="text-muted small mt-0.5">
                                             <a href="mailto:{{ $inquiry->email }}" class="text-muted text-decoration-none">
                                                 <i class="fas fa-envelope mr-1"></i> {{ $inquiry->email }}

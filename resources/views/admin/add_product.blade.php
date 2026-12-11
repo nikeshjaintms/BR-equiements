@@ -25,7 +25,7 @@
                 <div class="card-body">
                     @include('flash_data')
 
-                    <form action="{{ route('products.store') }}" method="POST">
+                    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         
                         <!-- 1. Basic Product Info -->
@@ -38,7 +38,15 @@
                                 <input id="product_name" name="product_name" type="text" class="form-control form-control-lg" value="{{ old('product_name') }}" placeholder="e.g. Hydraulic Goods Lift, Flame-Proof Lift..." required autofocus>
                                 <small class="text-muted">This generates the unique URL slug automatically (e.g. <code>/product/hydraulic-goods-lift</code>).</small>
                             </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">Product Description</label>
+                                <textarea id="description" name="description" class="form-control" rows="4" placeholder="Enter detailed product overview / description...">{{ old('description') }}</textarea>
+                                <small class="text-muted">Displayed in the Product Overview section on the product page.</small>
+                            </div>
                         </div>
+
+                        @include('admin.partials.product_images_fields')
 
                         <!-- 2. SEO & Metadata Section -->
                         <div class="mb-4">

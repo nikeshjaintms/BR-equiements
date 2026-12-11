@@ -20,50 +20,112 @@
     <script src="{{ asset('js/element-in-view.js') }}"></script>
     <script src="{{ asset('js/main.js') }}?v={{ time() }}"></script>
     <script>
-        // Universal Mobile Horizontal Auto-Scroller
+        // Mobile Horizontal Scroll Controls (Auto-scroller disabled)
         (function() {
-            function runAutoScroller() {
-                if (window.innerWidth > 991) return;
-                var targets = document.querySelectorAll('.auto-scroll-row, .process-steps-row, .lift-systems-row, .metric-cards-row, .solutions-cards-row, .why-choose-row, .features-cards-row, .applications-cards-row');
-                targets.forEach(function(row) {
-                    if (row.dataset.scrollerActive) return;
-                    row.dataset.scrollerActive = 'true';
-                    
-                    var isUserActive = false;
-                    var timeoutHandle = null;
-                    
-                    setInterval(function() {
-                        if (isUserActive || window.innerWidth > 991) return;
-                        var first = row.querySelector('div[class*="col-"]');
-                        var step = first ? first.offsetWidth + 12 : 270;
-                        var max = row.scrollWidth - row.clientWidth;
-                        
-                        if (row.scrollLeft >= max - 12) {
-                            row.scrollTo({ left: 0, behavior: 'smooth' });
-                        } else {
-                            row.scrollBy({ left: step, behavior: 'smooth' });
+
+            function initManualScrollControls() {
+                var wraps = document.querySelectorAll('.mobile-scroll-wrap');
+                wraps.forEach(function(wrap) {
+                    if (wrap.dataset.manualScrollInit === 'true') return;
+                    var row = wrap.querySelector('[data-manual-scroll="true"]');
+                    var prevBtn = wrap.querySelector('.mobile-scroll-prev');
+                    var nextBtn = wrap.querySelector('.mobile-scroll-next');
+                    if (!row || !prevBtn || !nextBtn) return;
+
+                    var cards = Array.prototype.slice.call(row.children).filter(function(el) {
+                        return el.matches('div[class*="col-"]');
+                    });
+                    if (!cards.length) return;
+
+                    wrap.dataset.manualScrollInit = 'true';
+
+                    var pendingIdx = null;
+                    var snapRestoreTimer = null;
+
+                    function getTargetLeft(idx) {
+                        var maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+                        var rawLeft = cards[idx].offsetLeft - cards[0].offsetLeft;
+                        return Math.min(Math.max(0, rawLeft), maxScroll);
+                    }
+
+                    function getActiveIndex() {
+                        if (pendingIdx !== null) return pendingIdx;
+                        var maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+                        if (maxScroll > 0 && row.scrollLeft >= maxScroll - 6) {
+                            return cards.length - 1;
                         }
-                    }, 3000);
-                    
-                    row.addEventListener('touchstart', function() {
-                        isUserActive = true;
-                        if (timeoutHandle) clearTimeout(timeoutHandle);
+                        var bestIdx = 0;
+                        var bestDiff = Infinity;
+                        for (var i = 0; i < cards.length; i++) {
+                            var diff = Math.abs(row.scrollLeft - getTargetLeft(i));
+                            if (diff < bestDiff) {
+                                bestDiff = diff;
+                                bestIdx = i;
+                            }
+                        }
+                        return bestIdx;
+                    }
+
+                    function scrollToCard(idx) {
+                        var clamped = Math.max(0, Math.min(cards.length - 1, idx));
+                        var targetLeft = getTargetLeft(clamped);
+                        pendingIdx = clamped;
+
+                        if (snapRestoreTimer) clearTimeout(snapRestoreTimer);
+                        row.style.setProperty('scroll-snap-type', 'none', 'important');
+                        row.scrollTo({ left: targetLeft, behavior: 'smooth' });
+
+                        prevBtn.disabled = clamped <= 0;
+                        nextBtn.disabled = clamped >= cards.length - 1;
+
+                        snapRestoreTimer = setTimeout(function() {
+                            pendingIdx = null;
+                            row.style.removeProperty('scroll-snap-type');
+                            syncControls();
+                        }, 450);
+                    }
+
+                    function syncControls() {
+                        if (pendingIdx !== null) return;
+                        var maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+                        prevBtn.disabled = row.scrollLeft <= 4;
+                        nextBtn.disabled = maxScroll <= 4 || row.scrollLeft >= maxScroll - 4;
+                    }
+
+                    prevBtn.addEventListener('click', function() {
+                        scrollToCard(getActiveIndex() - 1);
+                    });
+
+                    nextBtn.addEventListener('click', function() {
+                        scrollToCard(getActiveIndex() + 1);
+                    });
+
+                    var ticking = false;
+                    row.addEventListener('scroll', function() {
+                        if (!ticking) {
+                            window.requestAnimationFrame(function() {
+                                syncControls();
+                                ticking = false;
+                            });
+                            ticking = true;
+                        }
                     }, { passive: true });
-                    
-                    row.addEventListener('touchend', function() {
-                        timeoutHandle = setTimeout(function() { isUserActive = false; }, 3500);
-                    }, { passive: true });
-                    
-                    row.addEventListener('mouseenter', function() { isUserActive = true; });
-                    row.addEventListener('mouseleave', function() { isUserActive = false; });
+
+                    window.addEventListener('resize', syncControls);
+                    window.addEventListener('load', syncControls);
+                    syncControls();
                 });
             }
             
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', runAutoScroller);
-            } else {
-                runAutoScroller();
+            function initAll() {
+                initManualScrollControls();
             }
-            window.addEventListener('resize', runAutoScroller);
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAll);
+            } else {
+                initAll();
+            }
+            window.addEventListener('resize', initAll);
         })();
     </script>

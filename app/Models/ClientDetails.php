@@ -28,6 +28,16 @@ class ClientDetails extends Model
 
     public function getSubcategory()
     {
-        return $this->belongsTo(ClientSubCategory::class,'sub_category','id');
+        return $this->belongsTo(ClientSubCategory::class, 'sub_category', 'id');
+    }
+
+    public function subCategories()
+    {
+        return $this->belongsToMany(
+            ClientSubCategory::class,
+            'client_detail_sub_categories',
+            'client_detail_id',
+            'client_sub_category_id'
+        )->withTimestamps();
     }
 }

@@ -87,11 +87,11 @@
                             <div class="form-row">
                                 <div class="col-md-6 form-group mb-3">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <label for="contact_phone" class="contact-form-label mb-0">Mobile No. <span class="text-danger">*</span></label>
-                                        <span class="text-muted small" style="font-size: 11px;">10-digit Indian Mobile</span>
+                                        <label for="contact_phone" class="contact-form-label mb-0">Mobile No.</label>
+                                        <span class="text-muted small" style="font-size: 11px;">Optional (10-digit Indian Mobile)</span>
                                     </div>
                                     <div class="position-relative">
-                                        <input type="tel" id="contact_phone" name="phone" class="contact-input @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="+91 98790 28266 / 9879028266" maxlength="16" minlength="10" required autocomplete="tel" inputmode="tel">
+                                        <input type="tel" id="contact_phone" name="phone" class="contact-input @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="+91 98790 28266 / 9879028266" maxlength="16" autocomplete="tel" inputmode="tel">
                                         <span id="phone_status_icon" class="position-absolute" style="right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 13px; display: none;"></span>
                                     </div>
                                     <div class="invalid-feedback text-danger small mt-1" id="phone_error_client" style="display: none;"></div>
@@ -311,10 +311,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const msgError = document.getElementById('msg_error_client');
     const msgCounter = document.getElementById('msg_counter');
 
-    // Phone validation helper
+    // Phone validation helper (optional field: valid when empty, validated if entered)
     function validatePhoneValue(val) {
         if (!val || val.trim() === '') {
-            return { valid: false, msg: 'Mobile number is required.' };
+            return { valid: true, msg: '' };
         }
         const clean = val.replace(/[\s\-\(\)]/g, '');
         if (clean.length > 13) {
@@ -473,7 +473,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        // 3. Validate Phone
+        // 3. Validate Phone (optional)
         if (phoneInput) {
             const phoneRes = validatePhoneValue(phoneInput.value);
             if (!phoneRes.valid) {
@@ -489,6 +489,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 hasError = true;
                 if (!firstInvalid) firstInvalid = phoneInput;
+            } else if (!phoneInput.value || phoneInput.value.trim() === '') {
+                phoneInput.classList.remove('is-invalid', 'is-valid');
+                if (phoneIcon) phoneIcon.style.display = 'none';
+                if (phoneError) {
+                    phoneError.textContent = '';
+                    phoneError.style.display = 'none';
+                }
             }
         }
 
@@ -540,7 +547,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 submitBtn.innerHTML = originalBtnHtml;
             }
 
-            if (result.ok && result.data.success) {
+            if (result.ok && result.data.success && result.data.mail_sent !== false) {
                 // Success alert
                 if (ajaxAlert) {
                     ajaxAlert.innerHTML = `

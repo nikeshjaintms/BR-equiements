@@ -54,21 +54,55 @@
                         </div>
                     @endif
 
+                    @php
+                        $draft = $draft ?? [];
+                        $hasOldInput = !empty(old());
+                        $formTemplateId = old('template_id', $draft['template_id'] ?? ($selectedTemplate->id ?? ''));
+                        $formExistingImage = old('existing_image', $draft['existing_image'] ?? ($selectedTemplate->image ?? ''));
+                        $formSaveContacts = $hasOldInput ? (bool) old('save_contacts') : ($draft['save_contacts'] ?? true);
+                        $formUseSavedContacts = $hasOldInput ? (bool) old('use_saved_contacts') : ($draft['use_saved_contacts'] ?? false);
+                        $formEmailColumn = old('email_column', $draft['email_column'] ?? 'email');
+                        $formSubject = old('subject', $draft['subject'] ?? ($selectedTemplate->subject ?? ''));
+                        $formBody = old('body', $draft['body'] ?? ($selectedTemplate->body ?? ''));
+                        $selectedOrder = old('content_order', $draft['content_order'] ?? ($selectedTemplate->content_order ?? 'details_first'));
+                        $formSaveTemplate = $hasOldInput ? (bool) old('save_template') : ($draft['save_template'] ?? isset($selectedTemplate));
+                        $formTemplateName = old('template_name', $draft['template_name'] ?? ($selectedTemplate->name ?? ''));
+                        $previousExcelName = $draft['excel_file_name'] ?? null;
+                    @endphp
+
                     <form action="{{ route('mail_merge.preview') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        @if(isset($selectedTemplate))
-                            <input type="hidden" name="template_id" value="{{ $selectedTemplate->id }}">
-                            <input type="hidden" name="existing_image" value="{{ $selectedTemplate->image }}">
+                        @if(!empty($formTemplateId))
+                            <input type="hidden" name="template_id" value="{{ $formTemplateId }}">
                         @endif
+                        @if(!empty($formExistingImage))
+                            <input type="hidden" name="existing_image" value="{{ $formExistingImage }}">
+                        @endif
+                        <input type="hidden" name="keep_previous_excel" id="keep_previous_excel" value="{{ !empty($previousExcelName) ? '1' : '0' }}">
                         <div class="mb-3">
                             <label for="excel_file" class="form-label">Excel / CSV File (Optional)</label>
+                            @if(!empty($previousExcelName))
+                                <div id="previousExcelNotice" class="small text-primary fw-semibold mb-1">
+                                    Loaded Excel file from preview: {{ $previousExcelName }} (upload another file only if you want to replace it)
+                                </div>
+                            @endif
                             <input type="file" name="excel_file" id="excel_file" class="form-control" accept=".xlsx,.csv">
                             <small class="text-muted">First row must contain column headers (e.g. <code>name</code>, <code>email</code>). Leave empty to preview a single Guest format.</small>
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="save_contacts" id="save_contacts" class="form-check-input" value="1" {{ $formSaveContacts ? 'checked' : '' }}>
+                                <label for="save_contacts" class="form-check-label">Save new contacts to database (skip if email already exists)</label>
+                            </div>
+                            @if(isset($savedContactsCount) && $savedContactsCount > 0)
+                                <div class="form-check mt-1">
+                                    <input type="checkbox" name="use_saved_contacts" id="use_saved_contacts" class="form-check-input" value="1" {{ $formUseSavedContacts ? 'checked' : '' }}>
+                                    <label for="use_saved_contacts" class="form-check-label text-primary fw-semibold">Use Saved Contacts from Database ({{ $savedContactsCount }} contact(s))</label>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="mb-3">
                             <label for="email_column" class="form-label">Email Column Header <span class="text-danger">*</span></label>
-                            <input type="text" name="email_column" id="email_column" class="form-control" value="{{ old('email_column', 'email') }}" required placeholder="e.g., email">
+                            <input type="text" name="email_column" id="email_column" class="form-control" value="{{ $formEmailColumn }}" required placeholder="e.g., email">
                         </div>
 
                         <div class="mb-3">
@@ -84,34 +118,52 @@
 
                         <div class="mb-3">
                             <label for="subject" class="form-label">Email Subject <span class="text-danger">*</span></label>
-                            <input type="text" name="subject" id="subject" class="form-control" value="{{ old('subject', $selectedTemplate->subject ?? '') }}" required placeholder="e.g., Hello {{ '{' . '{' . 'name' . '}' . '}' }}, special update from BR Equipments">
+                            <input type="text" name="subject" id="subject" class="form-control" value="{{ $formSubject }}" required placeholder="e.g., Hello {{ '{' . '{' . 'name' . '}' . '}' }}, special update from BR Equipments">
                         </div>
 
                         <div class="mb-4">
                             <label for="body" class="form-label">Email Body <span class="text-danger">*</span></label>
-                            <textarea name="body" id="body" rows="7" class="form-control" required placeholder="Dear {{ '{' . '{' . 'name' . '}' . '}' }},&#10;&#10;We are pleased to share...">{{ old('body', $selectedTemplate->body ?? '') }}</textarea>
+                            <textarea name="body" id="body" rows="7" class="form-control" required placeholder="Dear {{ '{' . '{' . 'name' . '}' . '}' }},&#10;&#10;We are pleased to share...">{{ $formBody }}</textarea>
                         </div>
 
                         <div class="mb-4">
                             <label for="image" class="form-label">Email Image (Optional)</label>
-                            @if(isset($selectedTemplate) && $selectedTemplate->image)
+                            @if(!empty($formExistingImage) && file_exists(public_path('mail_merge_images/' . $formExistingImage)))
                                 <div class="mb-2">
-                                    <img src="{{ asset('mail_merge_images/' . $selectedTemplate->image) }}" alt="Saved Template Image" style="max-height: 120px; border-radius: 4px;">
-                                    <div class="small text-muted">Current saved image (upload a new one to replace it)</div>
+                                    <img src="{{ asset('mail_merge_images/' . $formExistingImage) }}" alt="Current Email Image" style="max-height: 120px; border-radius: 4px;">
+                                    <div class="small text-muted">Current selected image (upload a new one to replace it)</div>
                                 </div>
                             @endif
                             <input type="file" name="image" id="image" class="form-control" accept="image/*">
                             <small class="text-muted">Optional image to include in the email (JPG, PNG, GIF, WebP, max 10MB).</small>
                         </div>
 
+                        <div class="mb-4">
+                            <label class="form-label d-block">Image &amp; Details Order</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="content_order" id="orderDetailsFirst" value="details_first" {{ $selectedOrder !== 'image_first' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="orderDetailsFirst">
+                                        First Details, After Image
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="content_order" id="orderImageFirst" value="image_first" {{ $selectedOrder === 'image_first' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="orderImageFirst">
+                                        First Image, After Details
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="mb-4 p-3 bg-light rounded border">
                             <div class="form-check mb-2">
-                                <input type="checkbox" name="save_template" id="save_template" class="form-check-input" value="1" {{ isset($selectedTemplate) ? 'checked' : '' }}>
+                                <input type="checkbox" name="save_template" id="save_template" class="form-check-input" value="1" {{ $formSaveTemplate ? 'checked' : '' }}>
                                 <label for="save_template" class="form-check-label fw-semibold">
-                                    {{ isset($selectedTemplate) ? 'Update this template in database' : 'Save this content as a reusable template' }}
+                                    {{ !empty($formTemplateId) ? 'Update this template in database' : 'Save this content as a reusable template' }}
                                 </label>
                             </div>
-                            <input type="text" name="template_name" id="template_name" class="form-control form-control-sm" value="{{ old('template_name', $selectedTemplate->name ?? '') }}" placeholder="Template Name (e.g., Monthly Product Update)">
+                            <input type="text" name="template_name" id="template_name" class="form-control form-control-sm" value="{{ $formTemplateName }}" placeholder="Template Name (e.g., Monthly Product Update)">
                         </div>
 
                         <button type="submit" class="btn btn-primary">

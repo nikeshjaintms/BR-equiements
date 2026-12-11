@@ -39,6 +39,27 @@
                             @enderror
                         </div>
 
+                        @if($hasOrderColumns ?? false)
+                        <div class="row mb-3">
+                            <div class="col-sm-6 mb-2 mb-sm-0">
+                                <label for="album_order" class="form-label">Gallery Card Order</label>
+                                <input id="album_order" name="album_order" type="number" min="0" max="99999" class="form-control @error('album_order') is-invalid @enderror" value="{{ old('album_order', $gallery->album_order ?? 1) }}">
+                                <div class="text-muted font-size-12 mt-1">Controls where this card appears on the Gallery page.</div>
+                                @error('album_order')
+                                    <div class="text-danger font-size-12 mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="sort_order" class="form-label">Photo Order (Within Card)</label>
+                                <input id="sort_order" name="sort_order" type="number" min="0" max="99999" class="form-control @error('sort_order') is-invalid @enderror" value="{{ old('sort_order', $gallery->sort_order ?? 1) }}">
+                                <div class="text-muted font-size-12 mt-1">Lowest order photo becomes the card cover image.</div>
+                                @error('sort_order')
+                                    <div class="text-danger font-size-12 mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="mb-4">
                             <label for="image" class="form-label">Replace Image (Leave empty to keep current photo)</label>
                             @if(!empty($gallery->image))

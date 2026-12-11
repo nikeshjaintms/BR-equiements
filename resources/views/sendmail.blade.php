@@ -23,7 +23,13 @@
                 </tr>
                 <tr>
                     <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-weight: bold; color: #64748b;">Mobile No:</td>
-                    <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;"><a href="tel:{{ $phone }}" style="color: #c81912; text-decoration: none; font-weight: 600;">{{ $phone }}</a></td>
+                    <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;">
+                        @if(!empty($phone))
+                            <a href="tel:{{ $phone }}" style="color: #c81912; text-decoration: none; font-weight: 600;">{{ $phone }}</a>
+                        @else
+                            <span style="color: #94a3b8;">Not provided</span>
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-weight: bold; color: #64748b;">Requirement:</td>
