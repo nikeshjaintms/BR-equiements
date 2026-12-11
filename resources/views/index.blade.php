@@ -278,15 +278,16 @@
 
             @php
                 $featuredBrandLogos = [
-                    '1.jpeg',
-                    '2.jpg',
-                    '3.png',
-                    '4.jpeg',
-                    '5.jpg',
-                    '6.jpg',
-                    '7.jpg',
-                    '8.jpeg',
-                    '9.jpeg',
+                    ['src' => 'clients/p_1529679846.jpg', 'alt' => 'Sun Pharma'],
+                    ['src' => 'img/brand/selected/godrej.png', 'alt' => 'Godrej'],
+                    ['src' => 'img/brand/selected/gfl.png', 'alt' => 'GFL'],
+                    ['src' => 'clients/p_1355326896.jpg', 'alt' => 'Welspun Group'],
+                    ['src' => 'img/brand/selected/kp_group.png', 'alt' => 'KP Group'],
+                    ['src' => 'clients/p_1039173574.png', 'alt' => 'Hikal Ltd'],
+                    ['src' => 'clients/p_973605412.svg', 'alt' => 'RR Kabel'],
+                    ['src' => 'clients/p_714675887.png', 'alt' => 'Astral Pipes'],
+                    ['src' => 'img/brand/selected/orient_electric.png', 'alt' => 'Orient Electric'],
+                    ['src' => 'clients/p_1929327259.gif', 'alt' => 'Cera'],
                 ];
                 $firstClientSlug =
                     isset($clientCategories) && $clientCategories->isNotEmpty()
@@ -295,9 +296,9 @@
             @endphp
 
             <div class="brand-logos-grid">
-                @foreach ($featuredBrandLogos as $logoFile)
-                    <div class="brand-item-box rounded p-3 d-flex align-items-center justify-content-center">
-                        <img src="{{ asset('img/brand/' . $logoFile) }}" alt="Client Brand" class="img-fluid">
+                @foreach ($featuredBrandLogos as $brand)
+                    <div class="brand-item-box rounded p-3 d-flex align-items-center justify-content-center" title="{{ $brand['alt'] }}">
+                        <img src="{{ asset($brand['src']) }}" alt="{{ $brand['alt'] }}" class="img-fluid">
                     </div>
                 @endforeach
             </div>

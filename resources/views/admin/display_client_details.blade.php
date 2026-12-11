@@ -71,9 +71,20 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge" style="background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; font-size: 12.5px;">
-                                            {{ $clientDetail->getSubcategory->sub_category ?? '—' }}
-                                        </span>
+                                        @php
+                                            $cityBadges = $clientDetail->subCategories->isNotEmpty()
+                                                ? $clientDetail->subCategories
+                                                : ($clientDetail->getSubcategory ? collect([$clientDetail->getSubcategory]) : collect());
+                                        @endphp
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @forelse($cityBadges as $cityBadge)
+                                                <span class="badge" style="background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; font-size: 12px;">
+                                                    {{ $cityBadge->sub_category }}
+                                                </span>
+                                            @empty
+                                                <span class="badge bg-light text-muted">—</span>
+                                            @endforelse
+                                        </div>
                                     </td>
                                     <td>{{ $clientDetail->created_at ? $clientDetail->created_at->format('d M Y') : '—' }}</td>
                                     <td class="text-end">

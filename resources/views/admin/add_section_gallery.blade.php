@@ -155,10 +155,29 @@ document.addEventListener('DOMContentLoaded', function() {
     var progressLabel = document.getElementById('uploadProgressLabel');
     var progressPct = document.getElementById('uploadProgressPct');
     var errorAlert = document.getElementById('uploadErrorAlert');
+    var startSortInput = document.getElementById('sort_order');
+    var nextSortBySection = @json($nextSortBySection ?? []);
 
-    // Queue: [{ file: File, caption: string, url: string }]
+    // Queue: [{ file: File, caption: string, sortOrder: number|string, url: string }]
     var queue = [];
     var coverIndex = null;
+
+    function getBaseSort() {
+        if (startSortInput && startSortInput.value.trim() !== '') {
+            var parsed = parseInt(startSortInput.value.trim(), 10);
+            if (!isNaN(parsed) && parsed >= 0) return parsed;
+        }
+        var key = sectionSelect.value;
+        return parseInt(nextSortBySection[key], 10) || 1;
+    }
+
+    function syncSortPlaceholder() {
+        if (!startSortInput) return;
+        var base = parseInt(nextSortBySection[sectionSelect.value], 10) || 1;
+        startSortInput.placeholder = 'Auto (' + base + ')';
+    }
+
+    syncSortPlaceholder();
 
     function formatSize(bytes) {
         if (bytes < 1024) return bytes + ' B';
@@ -179,9 +198,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 return item.file.name === f.name && item.file.size === f.size && item.file.lastModified === f.lastModified;
             });
             if (!exists) {
+                var baseSort = getBaseSort();
+                var maxQueued = queue.reduce(function(m, it) {
+                    var v = parseInt(it.sortOrder, 10);
+                    return isNaN(v) ? m : Math.max(m, v);
+                }, baseSort - 1);
                 queue.push({
                     file: f,
                     caption: '',
+                    sortOrder: maxQueued + 1,
                     url: URL.createObjectURL(f)
                 });
             }
@@ -258,6 +283,64 @@ document.addEventListener('DOMContentLoaded', function() {
             card.appendChild(meta);
             card.appendChild(captionInput);
 
+            var orderRow = document.createElement('div');
+            orderRow.className = 'd-flex align-items-center justify-content-between gap-1 mb-2';
+
+            var orderLabel = document.createElement('span');
+            orderLabel.className = 'font-size-12 text-muted';
+            orderLabel.textContent = 'Order:';
+
+            var moveLeftBtn = document.createElement('button');
+            moveLeftBtn.type = 'button';
+            moveLeftBtn.className = 'btn btn-xs btn-outline-secondary';
+            moveLeftBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            moveLeftBtn.disabled = idx === 0;
+            moveLeftBtn.addEventListener('click', function() {
+                if (idx <= 0) return;
+                var tmp = queue[idx - 1];
+                queue[idx - 1] = queue[idx];
+                queue[idx] = tmp;
+                if (coverIndex === idx) coverIndex = idx - 1;
+                else if (coverIndex === idx - 1) coverIndex = idx;
+                var baseSort = getBaseSort();
+                queue.forEach(function(qItem, qIdx) { qItem.sortOrder = baseSort + qIdx; });
+                renderQueue();
+            });
+
+            var itemSortInput = document.createElement('input');
+            itemSortInput.type = 'number';
+            itemSortInput.min = '0';
+            itemSortInput.max = '99999';
+            itemSortInput.className = 'form-control form-control-sm text-center';
+            itemSortInput.style.width = '68px';
+            itemSortInput.value = item.sortOrder;
+            itemSortInput.addEventListener('input', function(e) {
+                item.sortOrder = e.target.value;
+            });
+
+            var moveRightBtn = document.createElement('button');
+            moveRightBtn.type = 'button';
+            moveRightBtn.className = 'btn btn-xs btn-outline-secondary';
+            moveRightBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            moveRightBtn.disabled = idx === queue.length - 1;
+            moveRightBtn.addEventListener('click', function() {
+                if (idx >= queue.length - 1) return;
+                var tmp = queue[idx + 1];
+                queue[idx + 1] = queue[idx];
+                queue[idx] = tmp;
+                if (coverIndex === idx) coverIndex = idx + 1;
+                else if (coverIndex === idx + 1) coverIndex = idx;
+                var baseSort = getBaseSort();
+                queue.forEach(function(qItem, qIdx) { qItem.sortOrder = baseSort + qIdx; });
+                renderQueue();
+            });
+
+            orderRow.appendChild(orderLabel);
+            orderRow.appendChild(moveLeftBtn);
+            orderRow.appendChild(itemSortInput);
+            orderRow.appendChild(moveRightBtn);
+            card.appendChild(orderRow);
+
             if (showCover) {
                 var coverWrap = document.createElement('div');
                 coverWrap.className = 'form-check mt-auto font-size-12';
@@ -327,8 +410,19 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     sectionSelect.addEventListener('change', function() {
+        syncSortPlaceholder();
+        var baseSort = getBaseSort();
+        queue.forEach(function(qItem, qIdx) { qItem.sortOrder = baseSort + qIdx; });
         renderQueue();
     });
+
+    if (startSortInput) {
+        startSortInput.addEventListener('input', function() {
+            var baseSort = getBaseSort();
+            queue.forEach(function(qItem, qIdx) { qItem.sortOrder = baseSort + qIdx; });
+            renderQueue();
+        });
+    }
 
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -368,8 +462,11 @@ document.addEventListener('DOMContentLoaded', function() {
             fd.append('_token', csrf);
             fd.append('section_key', sectionKey);
             fd.append('title', queue[i].caption.trim() || defaultTitle);
-            if (startSort !== null && !isNaN(startSort)) {
-                fd.append('sort_order', String(startSort + i));
+            var itemSort = queue[i].sortOrder !== '' && queue[i].sortOrder !== undefined
+                ? parseInt(queue[i].sortOrder, 10)
+                : (startSort !== null && !isNaN(startSort) ? startSort + i : null);
+            if (itemSort !== null && !isNaN(itemSort)) {
+                fd.append('sort_order', String(itemSort));
             }
             if (sectionSupportsCover() && coverIndex === i) {
                 fd.append('is_cover', '1');

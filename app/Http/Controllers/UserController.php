@@ -21,7 +21,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $products = Products::all();
-        $galleries = Gallery::latest()->take(8)->get();
+        $galleries = Gallery::orderedQuery()->take(8)->get();
         $seo = PageSeo::getForPage('home');
         $popup = Popup::where('is_active', true)->latest()->first();
         $sectionGalleryData = SectionGallery::getFrontendData();
@@ -101,46 +101,60 @@ class UserController extends Controller
         $validCategoryIds = $allClientCategories->pluck('id')->all();
         $categoriesById = $allClientCategories->keyBy('id');
 
-        $allSubCategories = ClientSubCategory::with('getClientDetails')
-            ->whereIn('category_id', $validCategoryIds)
+        $clientRecords = ClientDetails::with(['getSubcategory', 'subCategories'])
+            ->whereIn('category', $validCategoryIds)
+            ->orderBy('id')
             ->get();
 
         $cityGroups = [];
         $allClients = collect();
 
-        foreach ($allSubCategories as $sub) {
-            $cat = $categoriesById->get($sub->category_id);
+        foreach ($clientRecords as $client) {
+            $cat = $categoriesById->get($client->category);
             if (!$cat) {
                 continue;
             }
-            $norm = $normalizeCity((string) $sub->sub_category, $sub->slug);
-            $cSlug = $norm['slug'];
-            if (empty($cSlug)) {
-                continue;
-            }
-            $clientCount = $sub->getClientDetails->count();
-            if ($clientCount === 0) {
-                continue;
-            }
-            if (!isset($cityGroups[$cSlug])) {
-                $cityGroups[$cSlug] = [
-                    'slug' => $cSlug,
-                    'name' => $norm['name'],
-                    'count' => 0,
-                ];
-            }
-            if (strtolower($norm['name']) === 'ahmedabad') {
-                $cityGroups[$cSlug]['name'] = 'Ahmedabad';
-            }
-            $cityGroups[$cSlug]['count'] += $clientCount;
 
-            foreach ($sub->getClientDetails as $client) {
-                $client->city_slug = $cSlug;
-                $client->city_name = $cityGroups[$cSlug]['name'];
-                $client->industry_slug = $cat->slug;
-                $client->industry_name = $cat->category_name;
-                $allClients->push($client);
+            $cityModels = $client->subCategories->isNotEmpty()
+                ? $client->subCategories
+                : ($client->getSubcategory ? collect([$client->getSubcategory]) : collect());
+
+            $clientCitySlugs = [];
+            $clientCityNames = [];
+
+            foreach ($cityModels as $sub) {
+                $norm = $normalizeCity((string) $sub->sub_category, $sub->slug);
+                $cSlug = $norm['slug'];
+                if (empty($cSlug) || in_array($cSlug, $clientCitySlugs, true)) {
+                    continue;
+                }
+
+                if (!isset($cityGroups[$cSlug])) {
+                    $cityGroups[$cSlug] = [
+                        'slug' => $cSlug,
+                        'name' => $norm['name'],
+                        'count' => 0,
+                    ];
+                }
+                if (strtolower($norm['name']) === 'ahmedabad') {
+                    $cityGroups[$cSlug]['name'] = 'Ahmedabad';
+                }
+
+                $cityGroups[$cSlug]['count'] += 1;
+                $clientCitySlugs[] = $cSlug;
+                $clientCityNames[] = $cityGroups[$cSlug]['name'];
             }
+
+            if (empty($clientCitySlugs)) {
+                continue;
+            }
+
+            $client->city_slugs = $clientCitySlugs;
+            $client->city_slug = $clientCitySlugs[0];
+            $client->city_name = implode(', ', $clientCityNames);
+            $client->industry_slug = $cat->slug;
+            $client->industry_name = $cat->category_name;
+            $allClients->push($client);
         }
 
         uasort($cityGroups, fn($a, $b) => strcasecmp($a['name'], $b['name']));
@@ -187,9 +201,10 @@ class UserController extends Controller
 
     public function image_gallery(Request $request)
     {
+        $galleryAlbums = Gallery::groupedAlbums();
         $galleries = Gallery::latest()->get();
         $seo = PageSeo::getForPage('image_gallery');
-        return view('gallery', compact('galleries', 'seo'));
+        return view('gallery', compact('galleryAlbums', 'galleries', 'seo'));
     }
 
     public function blogs(Request $request)

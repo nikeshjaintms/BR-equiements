@@ -11,7 +11,7 @@
     $cityLabelText = empty($selectedCityNames) ? 'All Cities' : $selectedCityNames[0];
 
     $initialVisibleCount = $allClients->filter(function ($c) use ($selectedCitySlugs) {
-        return empty($selectedCitySlugs) || in_array($c->city_slug, $selectedCitySlugs, true);
+        return empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
     })->count();
 
     $initialHeading = $cityLabelText;
@@ -117,7 +117,7 @@
                             @php
                                 $industryClients = $allClients->where('industry_slug', $cat->slug);
                                 $visibleInGroup = $industryClients->filter(function ($c) use ($selectedCitySlugs) {
-                                    return empty($selectedCitySlugs) || in_array($c->city_slug, $selectedCitySlugs, true);
+                                    return empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
                                 })->count();
                             @endphp
                             @if($industryClients->count() > 0)
@@ -136,10 +136,11 @@
                                     <div class="client-logos-grid">
                                         @foreach($industryClients as $client)
                                             @php
-                                                $isHidden = !empty($selectedCitySlugs) && !in_array($client->city_slug, $selectedCitySlugs, true);
+                                                $clientSlugs = $client->city_slugs ?? [$client->city_slug];
+                                                $isHidden = !empty($selectedCitySlugs) && empty(array_intersect($clientSlugs, $selectedCitySlugs));
                                             @endphp
                                             <div class="client-card-item rounded p-3 text-center d-flex flex-column align-items-center justify-content-center client-filter-card"
-                                                 data-city="{{ $client->city_slug }}"
+                                                 data-cities="{{ implode(',', $clientSlugs) }}"
                                                  @if($isHidden) style="display: none !important;" @endif>
                                                 <div class="client-card-img-wrap w-100 d-flex align-items-center justify-content-center mb-2">
                                                     @if(!empty($client->image))
@@ -217,8 +218,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var groupVisible = 0;
             var groupCards = group.querySelectorAll('.client-filter-card');
             groupCards.forEach(function(card) {
-                var cSlug = card.getAttribute('data-city');
-                var cityMatch = (!activeCities.length || activeCities.indexOf(cSlug) !== -1);
+                var cSlugs = (card.getAttribute('data-cities') || '').split(',').filter(Boolean);
+                var cityMatch = (!activeCities.length || cSlugs.indexOf(activeCities[0]) !== -1);
                 if (cityMatch) {
                     card.style.removeProperty('display');
                     groupVisible++;

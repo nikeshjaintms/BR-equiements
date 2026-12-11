@@ -45,20 +45,7 @@
                             @enderror
                         </div>
 
-                        <div class="mb-3">
-                            <label for="sub_category" class="form-label">Regional Manufacturing Cluster / Zone *</label>
-                            <select id="sub_category" name="sub_category" class="form-select @error('sub_category') is-invalid @enderror" required>
-                                <option value="">Select Industrial Cluster</option>
-                                @foreach($clientSubCategories as $clientSubCategory)
-                                    <option value="{{ $clientSubCategory->id }}" {{ old('sub_category') == $clientSubCategory->id ? 'selected' : '' }}>
-                                        {{ $clientSubCategory->sub_category }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('sub_category')
-                                <div class="text-danger font-size-12 mt-1">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        @include('admin.partials.client_city_checkboxes', ['subCategoriesByCategory' => $subCategoriesByCategory])
 
                         <div class="mb-3">
                             <label for="logo_name" class="form-label">Client / Company Name *</label>
