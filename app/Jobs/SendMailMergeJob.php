@@ -32,8 +32,10 @@ class SendMailMergeJob implements ShouldQueue
         foreach ($this->batch as $item) {
             try {
                 Mail::to($item['to'])->send(new MailMergeEmail($item['subject'], $item['body'], $this->imagePath));
+                usleep(300000);
             } catch (\Throwable $e) {
                 Log::error('MailMerge queued send failed for ' . $item['to'] . ': ' . $e->getMessage());
+                Mail::purge('smtp');
             }
         }
     }

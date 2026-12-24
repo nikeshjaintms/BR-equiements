@@ -17,7 +17,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'password' => 'required|string',
-            'command' => 'required|string|in:migrate --force,optimize:clear,cache:clear,view:clear,route:clear',
+            'command' => 'required|string|in:migrate --force,migrate:status,queue:table,queue:work --stop-when-empty,queue:monitor database:default,queue:failed,queue:retry all,queue:flush,queue:restart,schedule:run,schedule:list,backup:run,storage:link,optimize:clear,cache:clear,config:clear,config:cache,view:clear,route:clear,route:cache',
         ]);
 
         $expectedPassword = env('ADMIN_COMMAND_PASSWORD', 'BR@2026');
@@ -28,12 +28,20 @@ class AdminController extends Controller
         $cmd = $request->input('command');
         if ($cmd === 'migrate --force') {
             Artisan::call('migrate', ['--force' => true]);
+        } elseif ($cmd === 'queue:work --stop-when-empty') {
+            Artisan::call('queue:work', ['--stop-when-empty' => true, '--max-time' => 50]);
+        } elseif ($cmd === 'queue:monitor database:default') {
+            Artisan::call('queue:monitor', ['queues' => 'database:default']);
+        } elseif ($cmd === 'queue:retry all') {
+            Artisan::call('queue:retry', ['id' => ['all']]);
         } else {
             Artisan::call($cmd);
         }
         $output = trim(Artisan::output());
 
-        return back()->with('success', 'Command "' . $request->input('command') . '" executed. ' . ($output ?: 'Done.'));
+        return back()
+            ->with('success', 'Command "' . $cmd . '" executed.')
+            ->with('command_output', $output ?: 'Command completed with no output.');
     }
 
     public function index(Request $request)

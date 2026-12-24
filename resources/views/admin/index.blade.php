@@ -254,6 +254,18 @@
 
 @include('flash_data')
 
+@if(session('command_output'))
+    <div class="card border-dark mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+            <span><i class="fas fa-terminal me-2"></i>Command Output</span>
+            <button type="button" class="btn-close btn-close-white btn-sm" onclick="this.closest('.card').remove()" aria-label="Close"></button>
+        </div>
+        <div class="card-body bg-dark text-light p-3">
+            <pre class="mb-0" style="white-space: pre-wrap; font-size: 12px; color: #a7f3d0;">{{ session('command_output') }}</pre>
+        </div>
+    </div>
+@endif
+
 <!-- Password-Protected Run Command Modal -->
 <div class="modal fade" id="runCommandModal" tabindex="-1" aria-labelledby="runCommandModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -269,10 +281,25 @@
                         <label for="artisan_command" class="form-label">Select Command</label>
                         <select name="command" id="artisan_command" class="form-select" required>
                             <option value="migrate --force">php artisan migrate --force</option>
+                            <option value="migrate:status">php artisan migrate:status</option>
+                            <option value="queue:table">php artisan queue:table</option>
+                            <option value="queue:work --stop-when-empty">php artisan queue:work --stop-when-empty</option>
+                            <option value="queue:monitor database:default">php artisan queue:monitor database:default</option>
+                            <option value="queue:failed">php artisan queue:failed</option>
+                            <option value="queue:retry all">php artisan queue:retry all</option>
+                            <option value="queue:flush">php artisan queue:flush</option>
+                            <option value="queue:restart">php artisan queue:restart</option>
+                            <option value="schedule:run">php artisan schedule:run</option>
+                            <option value="schedule:list">php artisan schedule:list</option>
+                            <option value="backup:run">php artisan backup:run</option>
+                            <option value="storage:link">php artisan storage:link</option>
                             <option value="optimize:clear">php artisan optimize:clear</option>
                             <option value="cache:clear">php artisan cache:clear</option>
+                            <option value="config:clear">php artisan config:clear</option>
+                            <option value="config:cache">php artisan config:cache</option>
                             <option value="view:clear">php artisan view:clear</option>
                             <option value="route:clear">php artisan route:clear</option>
+                            <option value="route:cache">php artisan route:cache</option>
                         </select>
                     </div>
                     <div class="mb-3">

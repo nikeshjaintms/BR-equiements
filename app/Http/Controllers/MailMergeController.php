@@ -241,11 +241,11 @@ class MailMergeController extends Controller
             return redirect()->route('mail_merge.index')->with('error', 'No pending mail merge batch found. Please upload and preview again.');
         }
 
-        $batchSize = 50;
+        $batchSize = 10;
         $chunks = array_chunk($queue, $batchSize);
 
         foreach ($chunks as $index => $chunk) {
-            $delayMinutes = $index * 3;
+            $delayMinutes = $index * 5;
             SendMailMergeJob::dispatch($chunk, $imagePath)
                 ->delay(now()->addMinutes($delayMinutes));
         }
@@ -257,7 +257,7 @@ class MailMergeController extends Controller
 
         return redirect()->route('mail_merge.index')->with(
             'success',
-            "Mail merge queued: {$total} email(s) scheduled across {$batches} batch(es) (50 emails every 3 minutes)."
+            "Mail merge queued: {$total} email(s) scheduled across {$batches} batch(es) (10 emails every 5 minutes)."
         );
     }
 
