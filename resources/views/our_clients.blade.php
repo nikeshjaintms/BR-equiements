@@ -10,8 +10,10 @@
     $selectedCityNames = array_values(array_filter(array_map(fn($s) => $cityNameMap[$s] ?? null, $selectedCitySlugs)));
     $cityLabelText = empty($selectedCityNames) ? 'All Cities' : $selectedCityNames[0];
 
-    $initialVisibleCount = $allClients->filter(function ($c) use ($selectedCitySlugs) {
-        return empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
+    $initialVisibleCount = $allClients->filter(function ($c) use ($selectedCitySlugs, $selectedIndustrySlug) {
+        $cityMatch = empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
+        $industryMatch = $selectedIndustrySlug === 'all' || $c->industry_slug === $selectedIndustrySlug;
+        return $cityMatch && $industryMatch;
     })->count();
 
     $initialHeading = $cityLabelText;
@@ -101,9 +103,15 @@
                         <span class="text-danger font-weight-bold text-uppercase small" style="letter-spacing: 1px;">
                             INSTALLED CLIENT BASE
                         </span>
-                        <h3 class="font-weight-bold mb-0 mt-1" id="clientsMainHeading" style="font-size: 24px; color: var(--text-heading);">
-                            {{ $initialHeading }}
-                        </h3>
+                        @if(!empty($selectedCitySlugs))
+                            <h3 class="font-weight-bold mb-0 mt-1" id="clientsMainHeading" style="font-size: 24px; color: var(--text-heading);">
+                                {{ $initialHeading }}
+                            </h3>
+                        @else
+                            <h3 class="font-weight-bold mb-0 mt-1" id="clientsMainHeading" style="display: none; font-size: 24px; color: var(--text-heading);">
+                                {{ $initialHeading }}
+                            </h3>
+                        @endif
                     </div>
                     <span class="client-count-badge">
                         <i class="fas fa-check-circle text-success mr-1"></i>
@@ -111,28 +119,67 @@
                     </span>
                 </div>
 
+                <div class="d-flex align-items-center flex-wrap mb-4" id="industryFilterList">
+                    <button type="button"
+                            class="btn btn-sm rounded-pill industry-filter-btn {{ $selectedIndustrySlug === 'all' ? 'active' : '' }}"
+                            data-industry-slug="all">
+                        All Sectors
+                    </button>
+                    @foreach($allClientCategories as $cat)
+                        <button type="button"
+                                class="btn btn-sm rounded-pill industry-filter-btn {{ $selectedIndustrySlug === $cat->slug ? 'active' : '' }}"
+                                data-industry-slug="{{ $cat->slug }}">
+                            {{ $cat->category_name }}
+                        </button>
+                    @endforeach
+                </div>
+
                 @if($allClients->count() > 0)
                     <div id="industryGroupsWrap">
-                        @foreach($allClientCategories as $cat)
-                            @php
-                                $industryClients = $allClients->where('industry_slug', $cat->slug);
-                                $visibleInGroup = $industryClients->filter(function ($c) use ($selectedCitySlugs) {
-                                    return empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
-                                })->count();
-                            @endphp
-                            @if($industryClients->count() > 0)
-                                <div class="industry-group-section mb-4"
-                                     data-industry-group="{{ $cat->slug }}"
-                                     @if($visibleInGroup === 0) style="display: none;" @endif>
-                                    <div class="industry-group-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2">
-                                        <h4 class="industry-group-title font-weight-bold mb-0">
-                                            <i class="fas fa-industry text-danger mr-2"></i>{{ $cat->category_name }}
-                                        </h4>
-                                        <span class="industry-group-count">
-                                            <span class="industry-group-count-num">{{ $visibleInGroup }}</span>
-                                            <span class="industry-group-count-label">{{ $visibleInGroup === 1 ? 'Client' : 'Clients' }}</span>
-                                        </span>
+                        @if($selectedIndustrySlug === 'all')
+                            <div class="client-logos-grid">
+                                @foreach($allClients as $client)
+                                    @php
+                                        $clientSlugs = $client->city_slugs ?? [$client->city_slug];
+                                        $isHidden = !empty($selectedCitySlugs) && empty(array_intersect($clientSlugs, $selectedCitySlugs));
+                                    @endphp
+                                    <div class="client-card-item rounded p-3 text-center d-flex flex-column align-items-center justify-content-center client-filter-card"
+                                         data-cities="{{ implode(',', $clientSlugs) }}"
+                                         data-industry="{{ $client->industry_slug }}"
+                                         @if($isHidden) style="display: none !important;" @endif>
+                                        <div class="client-card-img-wrap w-100 d-flex align-items-center justify-content-center mb-2">
+                                            @if(!empty($client->image))
+                                                <img src="{{ asset('clients/' . $client->image) }}" alt="{{ $client->logo_name }}" onerror="this.src='{{ asset('img/logo/vertis_logo_new.png') }}'">
+                                            @else
+                                                <img src="{{ asset('img/logo/vertis_logo_new.png') }}" alt="{{ $client->logo_name }}">
+                                            @endif
+                                        </div>
+                                        <h4 class="client-card-name mb-1">{{ $client->logo_name }}</h4>
+                                        <span class="client-card-industry-tag"><i class="fas fa-map-marker-alt text-danger mr-1"></i>{{ $client->city_name }}</span>
                                     </div>
+                                @endforeach
+                            </div>
+                        @else
+                            @foreach($allClientCategories as $cat)
+                                @php
+                                    $industryClients = $allClients->where('industry_slug', $cat->slug);
+                                    $visibleInGroup = $industryClients->filter(function ($c) use ($selectedCitySlugs) {
+                                        return empty($selectedCitySlugs) || !empty(array_intersect($c->city_slugs ?? [$c->city_slug], $selectedCitySlugs));
+                                    })->count();
+                                @endphp
+                                @if($industryClients->count() > 0)
+                                    <div class="industry-group-section mb-4"
+                                         data-industry-group="{{ $cat->slug }}"
+                                         @if($visibleInGroup === 0 || $selectedIndustrySlug !== $cat->slug) style="display: none;" @endif>
+                                        <div class="industry-group-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2">
+                                            <h4 class="industry-group-title font-weight-bold mb-0">
+                                                <i class="fas fa-industry text-danger mr-2"></i>{{ $cat->category_name }}
+                                            </h4>
+                                            <span class="industry-group-count">
+                                                <span class="industry-group-count-num">{{ $visibleInGroup }}</span>
+                                                <span class="industry-group-count-label">{{ $visibleInGroup === 1 ? 'Client' : 'Clients' }}</span>
+                                            </span>
+                                        </div>
                                     <div class="client-logos-grid">
                                         @foreach($industryClients as $client)
                                             @php
@@ -141,7 +188,8 @@
                                             @endphp
                                             <div class="client-card-item rounded p-3 text-center d-flex flex-column align-items-center justify-content-center client-filter-card"
                                                  data-cities="{{ implode(',', $clientSlugs) }}"
-                                                 @if($isHidden) style="display: none !important;" @endif>
+                                                 data-industry="{{ $client->industry_slug }}"
+                                                 @if($isHidden || ($selectedIndustrySlug !== 'all' && $selectedIndustrySlug !== $cat->slug)) style="display: none !important;" @endif>
                                                 <div class="client-card-img-wrap w-100 d-flex align-items-center justify-content-center mb-2">
                                                     @if(!empty($client->image))
                                                         <img src="{{ asset('clients/' . $client->image) }}" alt="{{ $client->logo_name }}" onerror="this.src='{{ asset('img/logo/vertis_logo_new.png') }}'">
@@ -154,9 +202,10 @@
                                             </div>
                                         @endforeach
                                     </div>
-                                </div>
-                            @endif
-                        @endforeach
+                                    </div>
+                                @endif
+                            @endforeach
+                        @endif
                     </div>
 
                     <div id="clientsEmptyFilterMsg" class="empty-clients-box rounded p-5 text-center" style="display: none;">
@@ -182,9 +231,12 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var activeCities = @json($selectedCitySlugs);
+    var activeIndustry = @json($selectedIndustrySlug);
 
     var allCitiesBtn = document.getElementById('cityAllNavBtn');
     var cityNavBtns = Array.prototype.slice.call(document.querySelectorAll('.city-nav-btn'));
+    var industryFilterBtns = Array.prototype.slice.call(document.querySelectorAll('.industry-filter-btn'));
+    var availableIndustrySlugsByCity = @json($availableIndustrySlugsByCity);
     var industryGroups = document.querySelectorAll('.industry-group-section');
     var headingEl = document.getElementById('clientsMainHeading');
     var countEl = document.getElementById('clientsCountNum');
@@ -200,6 +252,12 @@ document.addEventListener('DOMContentLoaded', function() {
         return 'All Cities';
     }
 
+    function updateMainHeading() {
+        if (!headingEl) return;
+        headingEl.textContent = getSelectedCityName();
+        headingEl.style.display = activeCities.length ? 'block' : 'none';
+    }
+
     function updateCityNavActiveState() {
         if (allCitiesBtn) {
             allCitiesBtn.classList.toggle('active', activeCities.length === 0);
@@ -210,34 +268,71 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function updateIndustryFilterState() {
+        industryFilterBtns.forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-industry-slug') === activeIndustry);
+        });
+    }
+
+    function updateIndustryFilterAvailability() {
+        var available = activeCities.length
+            ? (availableIndustrySlugsByCity[activeCities[0]] || [])
+            : null;
+
+        industryFilterBtns.forEach(function(btn) {
+            var slug = btn.getAttribute('data-industry-slug');
+            if (slug === 'all') {
+                btn.style.removeProperty('display');
+                return;
+            }
+            if (!available || available.indexOf(slug) !== -1) {
+                btn.style.removeProperty('display');
+            } else {
+                btn.style.setProperty('display', 'none', 'important');
+            }
+        });
+
+        if (activeIndustry !== 'all' && available && available.indexOf(activeIndustry) === -1) {
+            activeIndustry = 'all';
+        }
+        updateIndustryFilterState();
+    }
+
     function applyFilters() {
         updateCityNavActiveState();
+        updateIndustryFilterAvailability();
 
         var visibleCount = 0;
-        industryGroups.forEach(function(group) {
-            var groupVisible = 0;
-            var groupCards = group.querySelectorAll('.client-filter-card');
-            groupCards.forEach(function(card) {
-                var cSlugs = (card.getAttribute('data-cities') || '').split(',').filter(Boolean);
-                var cityMatch = (!activeCities.length || cSlugs.indexOf(activeCities[0]) !== -1);
-                if (cityMatch) {
-                    card.style.removeProperty('display');
-                    groupVisible++;
-                    visibleCount++;
-                } else {
-                    card.style.setProperty('display', 'none', 'important');
-                }
-            });
+        var clientCards = Array.prototype.slice.call(document.querySelectorAll('.client-filter-card'));
+        clientCards.forEach(function(card) {
+            var cSlugs = (card.getAttribute('data-cities') || '').split(',').filter(Boolean);
+            var cardIndustry = card.getAttribute('data-industry');
+            var cityMatch = (!activeCities.length || cSlugs.indexOf(activeCities[0]) !== -1);
+            var industryMatch = activeIndustry === 'all' || cardIndustry === activeIndustry;
+            if (industryMatch && cityMatch) {
+                card.style.removeProperty('display');
+                visibleCount++;
+            } else {
+                card.style.setProperty('display', 'none', 'important');
+            }
+        });
 
-            group.style.display = groupVisible > 0 ? 'block' : 'none';
+        industryGroups.forEach(function(group) {
+            var groupCards = Array.prototype.slice.call(group.querySelectorAll('.client-filter-card'));
+            var groupVisible = groupCards.filter(function(card) {
+                return card.style.display !== 'none';
+            }).length;
+            var industryMatch = activeIndustry === 'all'
+                || group.getAttribute('data-industry-group') === activeIndustry;
+            group.style.display = industryMatch && groupVisible > 0 ? 'block' : 'none';
+            var groupHeader = group.querySelector('.industry-group-header');
+            if (groupHeader) {
+                groupHeader.style.display = activeIndustry === 'all' ? 'none' : '';
+            }
             var groupCountEl = group.querySelector('.industry-group-count-num');
             var groupLabelEl = group.querySelector('.industry-group-count-label');
-            if (groupCountEl) {
-                groupCountEl.textContent = groupVisible;
-            }
-            if (groupLabelEl) {
-                groupLabelEl.textContent = groupVisible === 1 ? 'Client' : 'Clients';
-            }
+            if (groupCountEl) groupCountEl.textContent = groupVisible;
+            if (groupLabelEl) groupLabelEl.textContent = groupVisible === 1 ? 'Client' : 'Clients';
         });
 
         if (emptyMsg) {
@@ -246,18 +341,23 @@ document.addEventListener('DOMContentLoaded', function() {
         if (countEl) {
             countEl.textContent = visibleCount;
         }
-        if (headingEl) {
-            headingEl.textContent = getSelectedCityName();
-        }
+        updateMainHeading();
 
         if (window.history && window.history.replaceState) {
             var url = new URL(window.location.href);
+            var basePath = window.location.pathname;
+            var clientsPathMatch = basePath.match(/^(.*\/our_clients)(?:\/[^\/]+)?\/?$/);
+            var clientsBasePath = clientsPathMatch ? clientsPathMatch[1] : '/our_clients';
+
             if (!activeCities.length) {
                 url.searchParams.delete('city');
             } else {
                 url.searchParams.set('city', activeCities[0]);
             }
             url.searchParams.delete('industry');
+            url.pathname = activeIndustry === 'all'
+                ? clientsBasePath
+                : clientsBasePath + '/' + encodeURIComponent(activeIndustry);
             window.history.replaceState({}, '', url.toString());
         }
     }
@@ -273,6 +373,13 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', function() {
             var slug = btn.getAttribute('data-city-slug');
             activeCities = [slug];
+            applyFilters();
+        });
+    });
+
+    industryFilterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            activeIndustry = btn.getAttribute('data-industry-slug');
             applyFilters();
         });
     });

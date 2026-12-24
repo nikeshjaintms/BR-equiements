@@ -17,7 +17,7 @@ Route::controller(App\Http\Controllers\UserController::class)->group(function ()
     Route::get('/', 'index')->name('home');
     Route::get('/about_us', 'about_us')->name('about_us');
     Route::get('/product/{products:slug}', 'product')->name('product');
-    Route::get('/our_clients/{slug}', 'our_clients')->name('our_clients');
+    Route::get('/our_clients/{slug?}', 'our_clients')->name('our_clients');
     Route::get('/image_gallery', 'image_gallery')->name('image_gallery');
     Route::get('/blogs', 'blogs')->name('blogs');
     Route::get('/blog/{slug}', 'blog_detail')->name('blog_detail');

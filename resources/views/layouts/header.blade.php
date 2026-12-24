@@ -100,7 +100,7 @@
                             </div>
                         </li>
                         <li class="nav-item {{ request()->routeIs('our_clients') || request()->is('our_clients*') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ url('/our_clients/pharma-sector') }}">Our Clients</a>
+                            <a class="nav-link" href="{{ route('our_clients') }}">Our Clients</a>
                         </li>
                         <li class="nav-item {{ request()->routeIs('image_gallery') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('image_gallery') }}">Gallery</a>

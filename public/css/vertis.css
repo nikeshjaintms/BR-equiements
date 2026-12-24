@@ -1271,6 +1271,35 @@ body {
     margin-bottom: 0 !important;
 }
 
+.industry-filter-btn {
+    min-height: 32px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #182c5b;
+    padding: 4px 13px !important;
+    font-size: 12.5px;
+    line-height: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    border-radius: 999px !important;
+    box-shadow: none;
+}
+
+.industry-filter-btn:hover,
+.industry-filter-btn.active {
+    border-color: #c81912;
+    background: #c81912;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+#industryFilterList {
+    row-gap: 8px;
+    column-gap: 8px;
+    padding: 0;
+}
+
 .industry-group-header {
     border-bottom: 2px solid #e2e8f0 !important;
 }

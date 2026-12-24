@@ -76,17 +76,14 @@ class UserController extends Controller
     {
         $allClientCategories = ClientCategory::all();
 
-        if ($slug) {
-            $clientCategory = ClientCategory::where('slug', $slug)->first();
-        } else {
-            $clientCategory = ClientCategory::first();
+        $requestedIndustry = $request->query('industry');
+        if ($requestedIndustry === null) {
+            $requestedIndustry = $slug;
         }
 
-        if (!$clientCategory && $allClientCategories->isNotEmpty()) {
-            $clientCategory = $allClientCategories->first();
-        }
-
-        if (!$clientCategory) {
+        $selectedIndustrySlug = Str::slug((string) ($requestedIndustry ?: 'all'));
+        if ($selectedIndustrySlug !== 'all'
+            && !$allClientCategories->contains(fn($category) => $category->slug === $selectedIndustrySlug)) {
             abort(404);
         }
 
@@ -183,18 +180,35 @@ class UserController extends Controller
             }
         }
 
-        $selectedIndustrySlug = 'all';
+        $availableIndustrySlugsByCity = [];
+        foreach ($allCities as $city) {
+            $availableIndustrySlugsByCity[$city['slug']] = $allClients
+                ->filter(fn($client) => in_array($city['slug'], $client->city_slugs ?? [], true))
+                ->pluck('industry_slug')
+                ->unique()
+                ->values()
+                ->all();
+        }
+        $availableIndustrySlugs = $selectedCitySlugs
+            ? ($availableIndustrySlugsByCity[$selectedCitySlugs[0]] ?? [])
+            : $allClientCategories->pluck('slug')->all();
+
+        if ($selectedIndustrySlug !== 'all'
+            && !in_array($selectedIndustrySlug, $availableIndustrySlugs, true)) {
+            $selectedIndustrySlug = 'all';
+        }
 
         $seo = PageSeo::getForPage('our_clients');
 
         return view('our_clients', compact(
-            'clientCategory',
             'allClientCategories',
             'allCities',
             'allClients',
             'totalClientsCount',
             'selectedCitySlugs',
             'selectedIndustrySlug',
+            'availableIndustrySlugs',
+            'availableIndustrySlugsByCity',
             'seo'
         ));
     }
