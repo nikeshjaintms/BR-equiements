@@ -223,12 +223,30 @@ class MailMergeController extends Controller
             ],
         ]);
 
+        $ccEmails = array_values(array_filter(
+            array_map('trim', explode(',', (string) $request->input('cc_emails', ''))),
+            fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+        ));
+        $bccEmails = array_values(array_filter(
+            array_map('trim', explode(',', (string) $request->input('bcc_emails', ''))),
+            fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)
+        ));
+
+        session([
+            'mail_merge_queue' => $previews,
+            'mail_merge_image_path' => $imagePath,
+            'mail_merge_cc' => $ccEmails,
+            'mail_merge_bcc' => $bccEmails,
+        ]);
+
         return view('admin.mail_merge_preview', [
             'previews' => $previews,
             'skipped' => $skipped,
             'headers' => $headers,
             'imageUrl' => $imageUrl,
             'contentOrder' => $contentOrder,
+            'ccEmails' => $ccEmails,
+            'bccEmails' => $bccEmails,
         ]);
     }
 
@@ -237,6 +255,8 @@ class MailMergeController extends Controller
         $queue = session('mail_merge_queue', []);
         $imagePath = session('mail_merge_image_path');
         $contentOrder = session('mail_merge_content_order', 'details_first');
+        $ccEmails = session('mail_merge_cc', []);
+        $bccEmails = session('mail_merge_bcc', []);
         if (empty($queue)) {
             return redirect()->route('mail_merge.index')->with('error', 'No pending mail merge batch found. Please upload and preview again.');
         }
@@ -246,11 +266,11 @@ class MailMergeController extends Controller
 
         foreach ($chunks as $index => $chunk) {
             $delayMinutes = $index * 5;
-            SendMailMergeJob::dispatch($chunk, $imagePath)
+            SendMailMergeJob::dispatch($chunk, $imagePath, $ccEmails, $bccEmails)
                 ->delay(now()->addMinutes($delayMinutes));
         }
 
-        session()->forget(['mail_merge_queue', 'mail_merge_image_path', 'mail_merge_content_order', 'mail_merge_draft']);
+        session()->forget(['mail_merge_queue', 'mail_merge_image_path', 'mail_merge_content_order', 'mail_merge_draft', 'mail_merge_cc', 'mail_merge_bcc']);
 
         $total = count($queue);
         $batches = count($chunks);

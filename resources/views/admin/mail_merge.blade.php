@@ -105,6 +105,19 @@
                             <input type="text" name="email_column" id="email_column" class="form-control" value="{{ $formEmailColumn }}" required placeholder="e.g., email">
                         </div>
 
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="cc_emails" class="form-label">CC Email(s) (Optional)</label>
+                                <input type="text" name="cc_emails" id="cc_emails" class="form-control" value="{{ old('cc_emails') }}" placeholder="e.g., cc1@example.com, cc2@example.com">
+                                <small class="text-muted">Comma-separated, only used if filled.</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="bcc_emails" class="form-label">BCC Email(s) (Optional)</label>
+                                <input type="text" name="bcc_emails" id="bcc_emails" class="form-control" value="{{ old('bcc_emails') }}" placeholder="e.g., bcc1@example.com, bcc2@example.com">
+                                <small class="text-muted">Comma-separated, only used if filled.</small>
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label d-block">Quick Insert Keywords (Click to insert into Subject or Body)</label>
                             <div class="d-flex flex-wrap gap-2" id="keywordButtons">
